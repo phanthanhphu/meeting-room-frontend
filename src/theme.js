@@ -27,15 +27,26 @@ const theme = createTheme({
     subtitle2: { fontSize: '0.75rem', fontWeight: 600, lineHeight: 1.5 },
     button: { fontSize: '0.8125rem', fontWeight: 650, textTransform: 'none' }
   },
-  shape: { borderRadius: 10 },
+  // Compact 4–6px corners throughout the application.
+  shape: { borderRadius: 4 },
   components: {
     MuiButton: {
-      styleOverrides: { root: { borderRadius: 10, boxShadow: 'none', minHeight: 34 } }
+      styleOverrides: { root: { borderRadius: 5, boxShadow: 'none', minHeight: 34 } }
     },
-    MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
-    MuiDialog: { styleOverrides: { paper: { boxShadow: '0 28px 85px rgba(18,43,78,.20)' } } },
+    MuiPaper: { styleOverrides: { root: { borderRadius: 6, backgroundImage: 'none' } } },
+    MuiCard: { styleOverrides: { root: { borderRadius: 6 } } },
+    MuiChip: { styleOverrides: { root: { borderRadius: 5 } } },
+    MuiAlert: { styleOverrides: { root: { borderRadius: 5 } } },
+    MuiIconButton: { styleOverrides: { root: { borderRadius: 5 } } },
+    MuiListItemButton: { styleOverrides: { root: { borderRadius: 5 } } },
+    MuiMenu: { styleOverrides: { paper: { borderRadius: 6 } } },
+    MuiPopover: { styleOverrides: { paper: { borderRadius: 6 } } },
+    MuiTooltip: { styleOverrides: { tooltip: { borderRadius: 4 } } },
+    MuiAutocomplete: { styleOverrides: { paper: { borderRadius: 6 } } },
+    MuiSnackbarContent: { styleOverrides: { root: { borderRadius: 5 } } },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: 6, boxShadow: '0 28px 85px rgba(18,43,78,.20)' } } },
     MuiTextField: { defaultProps: { variant: 'outlined' } },
-    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 10, backgroundColor: '#fff' } } },
+    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 5, backgroundColor: '#fff' } } },
     MuiTableCell: {
       styleOverrides: {
         head: { backgroundColor: '#F7F9FC', color: '#40566E', fontWeight: 750, fontSize: '0.78rem', borderColor: '#E7EDF4' },

@@ -4,7 +4,7 @@ import WarningAmberRounded from '@mui/icons-material/WarningAmberRounded';
 // Clicking an unavailable calendar date/time should explain why instead of silently doing nothing.
 export default function BookingTimeNotice({ message, onClose }) {
   return <Dialog open={Boolean(message)} onClose={onClose} aria-labelledby="booking-time-notice-title" fullWidth maxWidth="xs"
-    PaperProps={{ sx: { borderRadius: 2.8, overflow: 'hidden' } }}>
+    PaperProps={{ sx: { borderRadius: 1.5, overflow: 'hidden' } }}>
     <DialogTitle id="booking-time-notice-title" sx={{ pb: 1.1, pt: 2.3 }}>
       <Stack direction="row" spacing={1.2} alignItems="center">
         <WarningAmberRounded sx={{ color: '#CF7D16', fontSize: 27 }} />

@@ -26,7 +26,7 @@ const stats = [
   ['Maintenance', HandymanOutlined, '#D97706', '#FFFBEB'],
   ['Assigned devices', MeetingRoomOutlined, '#7C3AED', '#F5F3FF']
 ];
-const surface = { border: '1px solid #E5EBF3', borderRadius: 3, boxShadow: '0 8px 26px rgba(34,54,82,.035)' };
+const surface = { border: '1px solid #E5EBF3', borderRadius: 1.5, boxShadow: '0 8px 26px rgba(34,54,82,.035)' };
 
 export default function EquipmentManagementPage() {
   const { canManageRooms } = useAuth();
@@ -63,7 +63,7 @@ export default function EquipmentManagementPage() {
       subtitle="Manage equipment in one catalog and assign it to meeting rooms."
       actions={canManageRooms && <Button startIcon={<AddRounded />} onClick={startCreate} variant="contained">Add equipment</Button>} />
     <Grid container spacing={1.4} sx={{ mb: 2 }}>
-      {stats.map(([label, Icon, color, bg], index) => <Grid item xs={6} md={3} key={label}><Paper sx={{ ...surface, p: { xs: 1.4, md: 2 }, height: '100%' }}><Stack direction="row" spacing={1.2} alignItems="center"><Box sx={{ p: 1.1, borderRadius: 2.2, bgcolor: bg, display: 'grid', placeItems: 'center' }}><Icon sx={{ color, fontSize: 22 }} /></Box><Box><Typography sx={{ fontSize: { xs: '1.23rem', md: '1.5rem' }, color: '#16345E', fontWeight: 850 }}>{counts[index]}</Typography><Typography sx={{ fontSize: '.69rem', color: '#7A8CA5', fontWeight: 650 }}>{label}</Typography></Box></Stack></Paper></Grid>)}
+      {stats.map(([label, Icon, color, bg], index) => <Grid item xs={6} md={3} key={label}><Paper sx={{ ...surface, p: { xs: 1.4, md: 2 }, height: '100%' }}><Stack direction="row" spacing={1.2} alignItems="center"><Box sx={{ p: 1.1, borderRadius: 1.25, bgcolor: bg, display: 'grid', placeItems: 'center' }}><Icon sx={{ color, fontSize: 22 }} /></Box><Box><Typography sx={{ fontSize: { xs: '1.23rem', md: '1.5rem' }, color: '#16345E', fontWeight: 850 }}>{counts[index]}</Typography><Typography sx={{ fontSize: '.69rem', color: '#7A8CA5', fontWeight: 650 }}>{label}</Typography></Box></Stack></Paper></Grid>)}
     </Grid>
     <Paper sx={{ ...surface, overflow: 'hidden' }}>
       <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #E7ECF4' }}>
@@ -90,7 +90,7 @@ export default function EquipmentManagementPage() {
           {
             key: 'name', label: 'Equipment name',
             render: (item) => <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 175 }}>
-              <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: 1.6, bgcolor: '#EEF5FF', display: 'grid', placeItems: 'center' }}>
+              <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: 1.25, bgcolor: '#EEF5FF', display: 'grid', placeItems: 'center' }}>
                 <EquipmentIcon item={item} size={20} />
               </Box>
               <Typography sx={{ fontSize: '.76rem', fontWeight: 800, color: '#17345A' }}>{item.name}</Typography>
@@ -133,7 +133,7 @@ export default function EquipmentManagementPage() {
         ]}
       />
     </Paper>
-    <Dialog open={open} onClose={saving ? undefined : () => setOpen(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 3 } }}>
+    <Dialog open={open} onClose={saving ? undefined : () => setOpen(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 1.5 } }}>
       <DialogTitle sx={{ color: '#18365F', fontWeight: 800, pb: 1 }}>{editingId ? 'Edit equipment' : 'Add equipment'}<Typography sx={{ color: '#8293A7', fontSize: '.75rem', mt: .35 }}>This device type can be used by multiple meeting rooms.</Typography></DialogTitle>
       <DialogContent dividers><Stack spacing={1.7} sx={{ pt: 1 }}><Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.4}><TextField label="Equipment name" required fullWidth value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} size="small" inputProps={{ maxLength: 120 }} /></Stack><TextField label="Equipment type" select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} fullWidth size="small">{EQUIPMENT_CATEGORIES.map((x) => <MenuItem key={x.value} value={x.value}><Stack direction="row" alignItems="center" gap={1}><EquipmentIcon item={{ category: x.value }} size={19} />{x.label}</Stack></MenuItem>)}</TextField><TextField label="Status" select fullWidth size="small" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}>{EQUIPMENT_FILTER_STATUS_OPTIONS.map((x) => <MenuItem key={x} value={x}>{x}</MenuItem>)}</TextField><TextField label="Description (optional)" size="small" multiline minRows={2} fullWidth value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} inputProps={{ maxLength: 500 }} />{editingId && Boolean(usage[editingId]) && form.status === EQUIPMENT_STATUS.INACTIVE && <Alert severity="warning">Remove this equipment from {usage[editingId]} assigned room(s) before marking it inactive.</Alert>}</Stack></DialogContent>
       <DialogActions sx={{ p: 2 }}><Button disabled={saving} onClick={() => setOpen(false)}>Cancel</Button><Button variant="contained" disabled={saving || !form.code.trim() || !form.name.trim() || form.description.length > 500 || (editingId && usage[editingId] > 0 && form.status === EQUIPMENT_STATUS.INACTIVE)} onClick={save}>{saving ? 'Saving...' : editingId ? 'Save changes' : 'Create equipment'}</Button></DialogActions>

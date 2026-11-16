@@ -13,7 +13,7 @@ import PageHeader from '../components/PageHeader';
 import DataTable from '../components/DataTable';
 import StatusChip from '../components/StatusChip';
 import BookingHistory from '../components/BookingHistory';
-import { canChangeBooking } from '../utils/bookingRules';
+import { canApproveBooking } from '../utils/bookingRules';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { formatDate } from '../utils/date';
 import { useAppData } from '../context/AppDataContext';
@@ -34,7 +34,7 @@ function BookingActionIcon({ label, color = 'primary', onClick, disabled = false
           sx={{
             width: 36,
             height: 36,
-            borderRadius: 1.5,
+            borderRadius: 1.25,
             '&:hover': { bgcolor: 'action.hover' },
             '& .MuiSvgIcon-root': { fontSize: 19 }
           }}
@@ -108,7 +108,7 @@ export default function ApprovalsPage() {
             )}
             {canManageBookings && row.status === BOOKING_STATUS.PENDING && <>
               <BookingActionIcon label="Reject booking" color="error" disabled={Boolean(busyId)} onClick={() => { setReason(''); setRejectTarget(row); }}><CloseOutlined /></BookingActionIcon>
-              <BookingActionIcon label="Approve booking" color="success" disabled={Boolean(busyId) || !canChangeBooking(row)} onClick={() => setApproving(row)}><CheckOutlined /></BookingActionIcon>
+              <BookingActionIcon label="Approve booking" color="success" disabled={Boolean(busyId) || !canApproveBooking(row, { isAdmin })} onClick={() => setApproving(row)}><CheckOutlined /></BookingActionIcon>
             </>}
             {isAdmin && <BookingActionIcon label="Delete booking permanently" color="error" disabled={Boolean(busyId)} onClick={() => setDeleteTarget(row)}><DeleteOutlineOutlined /></BookingActionIcon>}
           </Stack> }

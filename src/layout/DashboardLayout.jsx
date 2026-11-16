@@ -73,7 +73,7 @@ export default function DashboardLayout() {
             px: drawerOpen ? 1.2 : 0.5,
             mx: drawerOpen ? 0.55 : 0.25,
             my: 0.12,
-            borderRadius: drawerOpen ? 1.4 : 2,
+            borderRadius: 1.25,
             justifyContent: drawerOpen ? 'flex-start' : 'center',
             color: selected ? '#183658' : '#61758B',
             border: '1px solid transparent',
@@ -123,7 +123,7 @@ export default function DashboardLayout() {
         {managementItems.length ? <>
           <Divider sx={{ my: 0.9, borderColor: '#EDF2F7' }} />
           {drawerOpen ? (
-            <ListItemButton onClick={() => setManagementOpen((v) => !v)} sx={{ minHeight: 36, mx: 0.55, px: 1.2, borderRadius: 1.4, color: '#61758B', '&:hover': { bgcolor: '#F4F7FA' } }}>
+            <ListItemButton onClick={() => setManagementOpen((v) => !v)} sx={{ minHeight: 36, mx: 0.55, px: 1.2, borderRadius: 1.25, color: '#61758B', '&:hover': { bgcolor: '#F4F7FA' } }}>
               <ListItemIcon sx={{ minWidth: 31, color: '#61758B' }}><SettingsSuggestOutlined sx={{ fontSize: 19 }} /></ListItemIcon>
               <ListItemText primary="Management" primaryTypographyProps={{ fontSize: '0.8rem', fontWeight: 700 }} />
               {managementOpen ? <ExpandLess sx={{ fontSize: 18 }} /> : <ExpandMore sx={{ fontSize: 18 }} />}
@@ -137,7 +137,7 @@ export default function DashboardLayout() {
         {adminItems.length ? <>
           <Divider sx={{ my: 0.9, borderColor: '#EDF2F7' }} />
           {drawerOpen ? (
-            <ListItemButton onClick={() => setAdminOpen((v) => !v)} sx={{ minHeight: 36, mx: 0.55, px: 1.2, borderRadius: 1.4, color: '#61758B', '&:hover': { bgcolor: '#F4F7FA' } }}>
+            <ListItemButton onClick={() => setAdminOpen((v) => !v)} sx={{ minHeight: 36, mx: 0.55, px: 1.2, borderRadius: 1.25, color: '#61758B', '&:hover': { bgcolor: '#F4F7FA' } }}>
               <ListItemIcon sx={{ minWidth: 31, color: '#61758B' }}><AdminPanelSettingsOutlined sx={{ fontSize: 19 }} /></ListItemIcon>
               <ListItemText primary="Admin" primaryTypographyProps={{ fontSize: '0.8rem', fontWeight: 700 }} />
               {adminOpen ? <ExpandLess sx={{ fontSize: 18 }} /> : <ExpandMore sx={{ fontSize: 18 }} />}
@@ -201,7 +201,7 @@ export default function DashboardLayout() {
         }}
       >
         <Toolbar sx={{ minHeight: `${LAYOUT_DIMENSIONS.headerHeight}px !important`, px: { xs: 1, sm: 1.5, lg: 2 }, gap: 1 }}>
-          <IconButton onClick={() => downLG ? setMobileOpen(true) : setOpen((v) => !v)} sx={{ width: 36, height: 36, borderRadius: 2.5, color: '#61758B', bgcolor: '#F4F7FA', border: '1px solid #E3EAF2', '&:hover': { bgcolor: '#EEF3F7' } }}>
+          <IconButton onClick={() => downLG ? setMobileOpen(true) : setOpen((v) => !v)} sx={{ width: 36, height: 36, borderRadius: 1.5, color: '#61758B', bgcolor: '#F4F7FA', border: '1px solid #E3EAF2', '&:hover': { bgcolor: '#EEF3F7' } }}>
             <MenuRounded sx={{ fontSize: 20 }} />
           </IconButton>
           <Stack spacing={0.1} sx={{ flex: 1, minWidth: 0 }}>
@@ -211,7 +211,7 @@ export default function DashboardLayout() {
           <Tooltip title={unreadNotificationCount > 0 ? `${unreadNotificationCount} unread notification${unreadNotificationCount > 1 ? 's' : ''}` : 'Notifications'}>
             <IconButton
               onClick={(e) => setNotificationAnchorEl(e.currentTarget)}
-              sx={{ width: 38, height: 38, borderRadius: 2.5, color: unreadNotificationCount > 0 ? '#245FB8' : '#61758B', bgcolor: unreadNotificationCount > 0 ? '#EEF4FF' : '#F7F9FC', border: '1px solid #E3EAF2', '&:hover': { bgcolor: '#EEF4FF' } }}
+              sx={{ width: 38, height: 38, borderRadius: 1.5, color: unreadNotificationCount > 0 ? '#245FB8' : '#61758B', bgcolor: unreadNotificationCount > 0 ? '#EEF4FF' : '#F7F9FC', border: '1px solid #E3EAF2', '&:hover': { bgcolor: '#EEF4FF' } }}
             >
               <Badge badgeContent={unreadNotificationCount} max={99} color="error" overlap="circular" sx={{ '& .MuiBadge-badge': { fontSize: '0.62rem', minWidth: 17, height: 17, px: 0.45, fontWeight: 800 } }}>
                 <NotificationsNoneOutlined sx={{ fontSize: 20 }} />
@@ -222,7 +222,7 @@ export default function DashboardLayout() {
             anchorEl={notificationAnchorEl}
             open={Boolean(notificationAnchorEl)}
             onClose={() => setNotificationAnchorEl(null)}
-            PaperProps={{ sx: { mt: 0.7, width: { xs: 330, sm: 390 }, maxWidth: 'calc(100vw - 20px)', maxHeight: 480, borderRadius: 2.5, border: '1px solid #E8EEF5', boxShadow: '0 20px 64px rgba(24,54,84,.16)', overflow: 'hidden' } }}
+            PaperProps={{ sx: { mt: 0.7, width: { xs: 330, sm: 390 }, maxWidth: 'calc(100vw - 20px)', maxHeight: 480, borderRadius: 1.5, border: '1px solid #E8EEF5', boxShadow: '0 20px 64px rgba(24,54,84,.16)', overflow: 'hidden' } }}
             MenuListProps={{ disablePadding: true }}
           >
             <Box sx={{ px: 1.7, py: 1.25, display: 'flex', alignItems: 'center', gap: 1, borderBottom: '1px solid #E8EEF5', bgcolor: '#FBFCFE' }}>
@@ -269,7 +269,7 @@ export default function DashboardLayout() {
           <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ width: 46, height: 46, p: 0.4, borderRadius: '50%' }}>
             <Avatar sx={{ width: 38, height: 38, bgcolor: '#EAF1FF', color: '#3F78FF', border: '2px solid #9EBBFF', fontSize: '0.82rem', fontWeight: 800 }}>{user?.initials || user?.fullName?.slice(0, 2).toUpperCase() || 'U'}</Avatar>
           </IconButton>
-          <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)} PaperProps={{ sx: { mt: 0.6, minWidth: 220, borderRadius: 2, border: '1px solid #E8EEF5', boxShadow: '0 18px 60px rgba(24,54,84,.14)' } }}>
+          <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)} PaperProps={{ sx: { mt: 0.6, minWidth: 220, borderRadius: 1.25, border: '1px solid #E8EEF5', boxShadow: '0 18px 60px rgba(24,54,84,.14)' } }}>
             <Box sx={{ px: 2, py: 1.3 }}><Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#183658' }}>{user?.fullName || 'User'}</Typography><Typography sx={{ fontSize: '0.7rem', color: '#71849A' }}>{user?.email || ''}</Typography><Typography sx={{ mt: .2, fontSize: '0.64rem', color: user?.role === ROLES.ADMIN ? '#7C3AED' : '#4680FF', fontWeight: 800 }}>{user?.role || ROLES.USER}</Typography></Box>
             <Divider />
             <MenuItem onClick={() => { logout(); setAnchorEl(null); navigate('/login', { replace: true }); }} sx={{ fontSize: '0.78rem', gap: 1 }}><LogoutOutlined sx={{ fontSize: 18 }} /> Sign out</MenuItem>

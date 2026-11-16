@@ -22,7 +22,7 @@ import { useAppData } from '../context/AppDataContext';
 import { formatDate } from '../utils/date';
 
 function Kpi({ label, value, icon: Icon, tone }) {
-  return <Paper elevation={0} sx={{ p: 1.35, borderRadius: 2, border: `1px solid ${tone}35`, background: `linear-gradient(135deg,#fff,${tone}0C)` }}>
+  return <Paper elevation={0} sx={{ p: 1.35, borderRadius: 1.25, border: `1px solid ${tone}35`, background: `linear-gradient(135deg,#fff,${tone}0C)` }}>
     <Stack direction="row" justifyContent="space-between" alignItems="center">
       <Box><Typography sx={{ fontSize: '.66rem', textTransform: 'uppercase', fontWeight: 800, color: tone }}>{label}</Typography><Typography sx={{ mt: .45, fontSize: '1.3rem', fontWeight: 800, color: '#173B63' }}>{value}</Typography></Box>
       <Box sx={{ width: 42, height: 42, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: `${tone}18`, color: tone }}><Icon sx={{ fontSize: 21 }} /></Box>

@@ -48,7 +48,7 @@ export function EquipmentPills({ ids = [], equipment = [], limit = 3, emptyLabel
       {visible.map((item) => <Tooltip key={item.id} title={`${item.name}${item.status === EQUIPMENT_STATUS.MAINTENANCE ? ' · Under maintenance' : ''}`}>
         <Chip icon={<EquipmentIcon item={item} size={small ? 15 : 16} color={item.status === EQUIPMENT_STATUS.MAINTENANCE ? '#B45309' : '#3B70BC'} />}
           label={item.name} size="small" variant="outlined"
-          sx={{ height: small ? 25 : 29, maxWidth: small ? 140 : 210, borderRadius: 1.6, fontSize: small ? '.66rem' : '.72rem', fontWeight: 650, bgcolor: item.status === EQUIPMENT_STATUS.MAINTENANCE ? '#FFFBEB' : '#F8FAFF', borderColor: item.status === EQUIPMENT_STATUS.MAINTENANCE ? '#FDE68A' : '#E2EAF5', color: '#415775', '& .MuiChip-icon': { ml: 0.75 }, '& .MuiChip-label': { textOverflow: 'ellipsis', overflow: 'hidden' } }} />
+          sx={{ height: small ? 25 : 29, maxWidth: small ? 140 : 210, borderRadius: 1.25, fontSize: small ? '.66rem' : '.72rem', fontWeight: 650, bgcolor: item.status === EQUIPMENT_STATUS.MAINTENANCE ? '#FFFBEB' : '#F8FAFF', borderColor: item.status === EQUIPMENT_STATUS.MAINTENANCE ? '#FDE68A' : '#E2EAF5', color: '#415775', '& .MuiChip-icon': { ml: 0.75 }, '& .MuiChip-label': { textOverflow: 'ellipsis', overflow: 'hidden' } }} />
       </Tooltip>)}
       {hiddenCount > 0 && <Button
         size="small"
@@ -64,7 +64,7 @@ export function EquipmentPills({ ids = [], equipment = [], limit = 3, emptyLabel
       aria-labelledby={dialogTitleId}
       fullWidth
       maxWidth="sm"
-      PaperProps={{ sx: { borderRadius: 3 } }}
+      PaperProps={{ sx: { borderRadius: 1.5 } }}
     >
       <DialogTitle id={dialogTitleId} sx={{ pb: 1, color: '#17345A', fontWeight: 800 }}>
         {roomName ? `Equipment in ${roomName}` : 'All equipment'}
@@ -79,7 +79,7 @@ export function EquipmentPills({ ids = [], equipment = [], limit = 3, emptyLabel
             direction="row"
             spacing={1.3}
             alignItems="center"
-            sx={{ px: 1.5, py: 1.2, borderRadius: 2, border: '1px solid #E2EAF5', bgcolor: '#F8FAFF' }}
+            sx={{ px: 1.5, py: 1.2, borderRadius: 1.25, border: '1px solid #E2EAF5', bgcolor: '#F8FAFF' }}
           >
             <EquipmentIcon item={item} size={22} color={item.status === EQUIPMENT_STATUS.MAINTENANCE ? '#B45309' : '#3275CC'} />
             <Typography sx={{ flex: 1, minWidth: 0, fontSize: '.85rem', fontWeight: 650, color: '#314B6B', overflowWrap: 'anywhere' }}>

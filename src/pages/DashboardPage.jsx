@@ -23,7 +23,7 @@ const chartColors = DASHBOARD_CHART_COLORS;
 
 function Kpi({ label, value, icon: Icon, tone, helper }) {
   return (
-    <Paper elevation={0} sx={{ p: 1.4, minHeight: 108, border: `1px solid ${tone}35`, borderRadius: 2, background: `linear-gradient(135deg,#fff 0%,${tone}0C 100%)`, boxShadow: '0 4px 18px rgba(22,56,93,.035)' }}>
+    <Paper elevation={0} sx={{ p: 1.4, minHeight: 108, border: `1px solid ${tone}35`, borderRadius: 1.25, background: `linear-gradient(135deg,#fff 0%,${tone}0C 100%)`, boxShadow: '0 4px 18px rgba(22,56,93,.035)' }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ height: 1 }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ color: tone, fontSize: '.66rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: .25 }}>{label}</Typography>
@@ -77,7 +77,7 @@ function RoomUsageChart({ rows }) {
     return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
   }, [rows]);
   const max = Math.max(1, ...data.map(([, count]) => count));
-  return <Stack spacing={1.05} sx={{ p: 1.45 }}>{data.map(([room, count], index) => <Box key={room}><Stack direction="row" justifyContent="space-between" sx={{ mb: .35 }}><Typography sx={{ fontSize: '.68rem', color: '#425A72', fontWeight: 650 }}>{room}</Typography><Typography sx={{ fontSize: '.66rem', color: '#71849A', fontWeight: 700 }}>{count}</Typography></Stack><Box sx={{ height: 8, bgcolor: '#EDF2F7', borderRadius: 6, overflow: 'hidden' }}><Box sx={{ width: `${(count / max) * 100}%`, height: 1, borderRadius: 6, bgcolor: chartColors[index % chartColors.length] }} /></Box></Box>)}</Stack>;
+  return <Stack spacing={1.05} sx={{ p: 1.45 }}>{data.map(([room, count], index) => <Box key={room}><Stack direction="row" justifyContent="space-between" sx={{ mb: .35 }}><Typography sx={{ fontSize: '.68rem', color: '#425A72', fontWeight: 650 }}>{room}</Typography><Typography sx={{ fontSize: '.66rem', color: '#71849A', fontWeight: 700 }}>{count}</Typography></Stack><Box sx={{ height: 8, bgcolor: '#EDF2F7', borderRadius: 1.5, overflow: 'hidden' }}><Box sx={{ width: `${(count / max) * 100}%`, height: 1, borderRadius: 1.5, bgcolor: chartColors[index % chartColors.length] }} /></Box></Box>)}</Stack>;
 }
 
 function StatusDonut({ rows }) {

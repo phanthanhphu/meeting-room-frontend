@@ -54,9 +54,9 @@ const ADMIN_DETAIL_ITEMS = [
 ];
 const TEMPLATE_TOKENS = ['{bookingId}', '{bookingTitle}', '{roomName}', '{location}', '{date}', '{time}',
   '{requesterName}', '{managerName}', '{purpose}', '{attendees}', '{adminNote}', '{bookingUrl}', '{websiteUrl}', '{status}'];
-const editorGroupSx = { p: 1.7, border: '1px solid #E2EAF4', borderRadius: 2.5, bgcolor: '#FAFCFF' };
+const editorGroupSx = { p: 1.7, border: '1px solid #E2EAF4', borderRadius: 1.5, bgcolor: '#FAFCFF' };
 
-const panelSx = { border: '1px solid #E4EBF3', boxShadow: 'none', borderRadius: 2.5, p: { xs: 1.5, sm: 2 }, bgcolor: '#fff' };
+const panelSx = { border: '1px solid #E4EBF3', boxShadow: 'none', borderRadius: 1.5, p: { xs: 1.5, sm: 2 }, bgcolor: '#fff' };
 const muted = { color: '#71849A', fontSize: '.78rem' };
 const heading = { color: '#1A3857', fontWeight: 800, fontSize: '1rem' };
 const sectionHeader = (title, description, action) => (
@@ -256,7 +256,7 @@ export default function EmailManagementPage() {
       helperText={note || undefined} />
   );
   const detailItem = item => (
-    <Box key={item.id} sx={{ p: 1.5, border: '1px solid #E4EAF2', borderRadius: 2, bgcolor: '#fff' }}>
+    <Box key={item.id} sx={{ p: 1.5, border: '1px solid #E4EAF2', borderRadius: 1.25, bgcolor: '#fff' }}>
       <Typography sx={{ fontWeight: 750, color: '#183A5B', fontSize: '.88rem', mb: 1.5 }}>{item.name}</Typography>
       <Stack gap={1.5}>
         {templateField(item.title, 'Title', 'Edit the displayed label, or leave blank to hide its title.')}
@@ -275,7 +275,7 @@ export default function EmailManagementPage() {
       action={<Button variant="outlined" startIcon={<RefreshOutlined />} onClick={() => execute('reload', async () => {}, 'Information refreshed')} disabled={Boolean(busy)}>Refresh</Button>} />
     {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
     {websiteLinkSupported === false && <Alert severity="warning" sx={{ mb: 2 }}>The backend is still running an older Email Management version. Existing SMTP settings, recipients and notification rules are loaded normally, but Website URL links require updating the backend. No email settings have been deleted by this warning.</Alert>}
-    <Paper sx={{ border: '1px solid #E4EBF3', borderRadius: 3, overflow: 'hidden', mb: 2 }}>
+    <Paper sx={{ border: '1px solid #E4EBF3', borderRadius: 1.5, overflow: 'hidden', mb: 2 }}>
       <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons="auto"
         sx={{ bgcolor: '#fff', minHeight: 46, '& .MuiTab-root': { textTransform: 'none', fontWeight: 700, fontSize: '.78rem', minHeight: 46, py: 1 } }}>
         <Tab icon={<SettingsOutlined fontSize="small" />} iconPosition="start" label="SMTP Settings" />
@@ -400,7 +400,7 @@ export default function EmailManagementPage() {
           {[{ title: 'User notification', subject: template.userSubject, html: template.userHtml },
             { title: 'Admin notification', subject: template.adminSubject, html: template.adminHtml }].map((x, i) =>
             <Grid item xs={12} lg={6} key={x.title}>
-              <Card variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
+              <Card variant="outlined" sx={{ borderRadius: 1.25, overflow: 'hidden' }}>
                 <Box sx={{ p: 1.5, borderBottom: '1px solid #E6EBF2', bgcolor: '#F8FAFD' }}>
                   <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 1 }}>
                     <Chip size="small" label={x.title} color={i ? 'primary' : 'success'} />
@@ -526,7 +526,7 @@ export default function EmailManagementPage() {
               <Typography sx={{ fontSize: '.8rem', mb: 1, fontWeight: 700, overflowWrap: 'anywhere' }}>
                 {templateEditor.audience === 'USER' ? editorPreview?.userSubject : editorPreview?.adminSubject}
               </Typography>
-              <Box sx={{ border: '1px solid #E3E9F1', borderRadius: 2, overflow: 'hidden' }}>
+              <Box sx={{ border: '1px solid #E3E9F1', borderRadius: 1.25, overflow: 'hidden' }}>
                 <iframe title="Email template draft preview" sandbox=""
                   srcDoc={templateEditor.audience === 'USER' ? editorPreview?.userHtml || '' : editorPreview?.adminHtml || ''}
                   style={{ display: 'block', width: '100%', height: 610, border: 0, background: '#F3F6FA' }} />

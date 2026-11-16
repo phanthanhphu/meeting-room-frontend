@@ -24,7 +24,7 @@ import BookingTimeNotice from '../components/BookingTimeNotice';
 import { useAppData } from '../context/AppDataContext';
 import { useAuth } from '../context/AuthContext';
 
-const card = { border: '1px solid #E4EBF4', borderRadius: 3, boxShadow: '0 8px 24px rgba(31,54,86,.045)' };
+const card = { border: '1px solid #E4EBF4', borderRadius: 1.5, boxShadow: '0 8px 24px rgba(31,54,86,.045)' };
 
 export default function RoomsPage() {
   const { canCreateBooking, isReadOnly } = useAuth();
@@ -142,7 +142,7 @@ export default function RoomsPage() {
           {
             key: 'name', label: 'Room name',
             render: (room) => <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 150 }}>
-              <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: 1.5, bgcolor: '#EEF5FF', display: 'grid', placeItems: 'center' }}>
+              <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: 1.25, bgcolor: '#EEF5FF', display: 'grid', placeItems: 'center' }}>
                 <MeetingRoomOutlined sx={{ fontSize: 20, color: '#3275CC' }} />
               </Box>
               <Typography sx={{ fontWeight: 800, fontSize: '.77rem', color: '#17365D' }}>{room.name}</Typography>

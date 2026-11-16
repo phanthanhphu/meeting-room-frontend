@@ -18,6 +18,13 @@ export const isFutureBooking = (booking, now = new Date()) => {
 export const canChangeBooking = (booking, now = new Date()) =>
   Boolean(booking && BOOKING_STATUS_GROUPS.EDITABLE.includes(booking.status) && isFutureBooking(booking, now));
 
+// ADMIN may approve a pending request any time on its meeting date, including
+// after the meeting starts/ends. Managers can still approve future starts only.
+// The server checks this independently using its configured meeting-room clock.
+export const canApproveBooking = (booking, { isAdmin = false } = {}, now = new Date()) =>
+  Boolean(booking && booking.status === BOOKING_STATUS.PENDING &&
+    (isAdmin ? Boolean(booking.date && booking.date >= dateKey(now.toISOString())) : isFutureBooking(booking, now)));
+
 export const canCancelBooking = (booking, { isManager = false, isOwner = false } = {}, now = new Date()) => {
   if (!booking || !isFutureBooking(booking, now)) return false;
   if (booking.status === BOOKING_STATUS.APPROVED) return isManager;

@@ -59,7 +59,7 @@ export default function LoginPage() {
       backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundAttachment: 'fixed'
     }}>
       <Box sx={{
-        width: 'min(980px, calc(100vw - 32px))', minHeight: { md: 560 }, overflow: 'hidden', borderRadius: '26px',
+        width: 'min(980px, calc(100vw - 32px))', minHeight: { md: 560 }, overflow: 'hidden', borderRadius: '6px',
         display: 'grid', gridTemplateColumns: { xs: '1fr', md: '44% 56%' },
         boxShadow: '0 28px 80px rgba(20,64,102,.22)', border: `1px solid ${alpha('#FFFFFF', .72)}`,
         bgcolor: alpha('#FFFFFF', .86), backdropFilter: 'blur(14px)'
@@ -73,7 +73,7 @@ export default function LoginPage() {
           <Box sx={{ position: 'absolute', width: 220, height: 220, bottom: -110, left: -80, borderRadius: '50%', bgcolor: alpha('#8ED7FF', .12) }} />
           <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%' }}>
             <Box>
-              <Box sx={{ width: 54, height: 54, borderRadius: 3, display: 'grid', placeItems: 'center', bgcolor: alpha('#FFFFFF', .14), border: `1px solid ${alpha('#FFFFFF', .22)}`, mb: 3 }}>
+              <Box sx={{ width: 54, height: 54, borderRadius: 1.5, display: 'grid', placeItems: 'center', bgcolor: alpha('#FFFFFF', .14), border: `1px solid ${alpha('#FFFFFF', .22)}`, mb: 3 }}>
                 <MeetingRoomOutlined sx={{ fontSize: 30 }} />
               </Box>
               <Typography sx={{ fontSize: '2.3rem', lineHeight: 1.04, letterSpacing: -1.1, fontWeight: 800 }}>Meeting Room</Typography>
@@ -102,14 +102,14 @@ export default function LoginPage() {
                     variant={loginType === 'DOMAIN' ? 'contained' : 'outlined'}
                     startIcon={<BusinessOutlined />}
                     onClick={() => selectType('DOMAIN')}
-                    sx={{ minHeight: 48, borderRadius: 2.2, textTransform: 'none', justifyContent: 'flex-start', fontWeight: 800 }}
+                    sx={{ minHeight: 48, borderRadius: 1.25, textTransform: 'none', justifyContent: 'flex-start', fontWeight: 800 }}
                   >Domain Account</Button>
                   <Button
                     type="button"
                     variant={loginType === 'SYSTEM' ? 'contained' : 'outlined'}
                     startIcon={<AdminPanelSettingsOutlined />}
                     onClick={() => selectType('SYSTEM')}
-                    sx={{ minHeight: 48, borderRadius: 2.2, textTransform: 'none', justifyContent: 'flex-start', fontWeight: 800, color: loginType === 'SYSTEM' ? undefined : '#526B83' }}
+                    sx={{ minHeight: 48, borderRadius: 1.25, textTransform: 'none', justifyContent: 'flex-start', fontWeight: 800, color: loginType === 'SYSTEM' ? undefined : '#526B83' }}
                   >System Account</Button>
                 </Box>
 
@@ -126,7 +126,7 @@ export default function LoginPage() {
                   onChange={(e) => { setIdentifier(e.target.value); setError(''); }} fullWidth autoComplete="username"
                   InputLabelProps={{ sx: { fontWeight: 700, color: '#526B83' } }}
                   InputProps={{ startAdornment: <InputAdornment position="start"><EmailOutlined sx={{ color: alpha('#1255A5', .62), fontSize: 20 }} /></InputAdornment> }}
-                  sx={{ '& .MuiOutlinedInput-root': { height: 52, borderRadius: 2.3, bgcolor: '#fff', '& fieldset': { borderColor: '#D7E2EC' }, '&:hover fieldset': { borderColor: '#9CB8D4' }, '&.Mui-focused fieldset': { borderColor: '#1255A5', borderWidth: 1.5 } } }}
+                  sx={{ '& .MuiOutlinedInput-root': { height: 52, borderRadius: 1.5, bgcolor: '#fff', '& fieldset': { borderColor: '#D7E2EC' }, '&:hover fieldset': { borderColor: '#9CB8D4' }, '&.Mui-focused fieldset': { borderColor: '#1255A5', borderWidth: 1.5 } } }}
                 />
                 <TextField
                   label={loginType === 'DOMAIN' ? 'Windows / Domain password' : 'System password'}
@@ -138,11 +138,11 @@ export default function LoginPage() {
                     endAdornment: <InputAdornment position="end"><IconButton aria-label="Show password" onClick={() => setShowPw((v) => !v)} edge="end">{showPw ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment>
                   }}
                   error={Boolean(error)} helperText={error}
-                  sx={{ '& .MuiOutlinedInput-root': { height: 52, borderRadius: 2.3, bgcolor: '#fff', '& fieldset': { borderColor: '#D7E2EC' }, '&:hover fieldset': { borderColor: '#9CB8D4' }, '&.Mui-focused fieldset': { borderColor: '#1255A5', borderWidth: 1.5 } } }}
+                  sx={{ '& .MuiOutlinedInput-root': { height: 52, borderRadius: 1.5, bgcolor: '#fff', '& fieldset': { borderColor: '#D7E2EC' }, '&:hover fieldset': { borderColor: '#9CB8D4' }, '&.Mui-focused fieldset': { borderColor: '#1255A5', borderWidth: 1.5 } } }}
                 />
                 <Button
                   type="submit" disabled={submitting} variant="contained" startIcon={<LoginRounded />}
-                  sx={{ height: 52, mt: .2, borderRadius: 2.3, fontWeight: 800, fontSize: '.96rem', textTransform: 'none', bgcolor: '#1255A5', boxShadow: '0 12px 26px rgba(18,85,165,.24)', '&:hover': { bgcolor: '#0D478D', boxShadow: '0 14px 30px rgba(18,85,165,.3)' } }}
+                  sx={{ height: 52, mt: .2, borderRadius: 1.5, fontWeight: 800, fontSize: '.96rem', textTransform: 'none', bgcolor: '#1255A5', boxShadow: '0 12px 26px rgba(18,85,165,.24)', '&:hover': { bgcolor: '#0D478D', boxShadow: '0 14px 30px rgba(18,85,165,.3)' } }}
                 >{submitting ? 'Signing in...' : (loginType === 'DOMAIN' ? 'Sign in with Domain' : 'Sign in with System Account')}</Button>
               </Stack>
             </Box>
