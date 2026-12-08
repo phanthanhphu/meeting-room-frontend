@@ -154,7 +154,7 @@ export default function DashboardLayout() {
       {drawerOpen ? (
         <Box sx={{ px: 1.4, py: 1.1, borderTop: '1px solid #E8EEF5' }}>
           <Typography sx={{ fontSize: '0.65rem', color: '#94A3B8', fontWeight: 650 }}>{t(APP_BRANDING.footerCredit)}</Typography>
-          <Typography sx={{ fontSize: '0.65rem', color: 'primary.main', fontWeight: 650 }}>v{packageJson.version}</Typography>
+          <Typography sx={{ fontSize: '0.65rem', color: '#94A3B8', fontWeight: 500 }}>v{packageJson.version}</Typography>
         </Box>
       ) : null}
     </Box>
