@@ -1,3 +1,6 @@
+import packageJson from "../../package.json";
+import LanguageSwitcher from '../i18n/LanguageSwitcher';
+import { t, useLanguage } from '../i18n/language';
 import { APP_BRANDING } from '../constants/branding.js';
 import { NAV_ITEMS as items, PAGE_META as pageMeta } from '../constants/navigation.js';
 import { LAYOUT_DIMENSIONS } from '../constants/ui.js';
@@ -39,6 +42,7 @@ function notificationTime(value) {
 }
 
 export default function DashboardLayout() {
+  useLanguage();
   const theme = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -62,7 +66,7 @@ export default function DashboardLayout() {
     const Icon = item.icon;
     const selected = location.pathname === item.path;
     return (
-      <Tooltip key={item.path} title={!drawerOpen ? item.title : ''} placement="right">
+      <Tooltip key={item.path} title={!drawerOpen ? t(item.title) : ''} placement="right">
         <ListItemButton
           component={NavLink}
           to={item.path}
@@ -88,7 +92,7 @@ export default function DashboardLayout() {
           <ListItemIcon sx={{ minWidth: drawerOpen ? 31 : 0, color: selected ? '#3F78FF' : '#61758B', justifyContent: 'center' }}>
             <Icon sx={{ fontSize: drawerOpen ? 19 : 21 }} />
           </ListItemIcon>
-          {drawerOpen ? <ListItemText primary={item.title} primaryTypographyProps={{ noWrap: true, fontSize: '0.82rem', fontWeight: selected ? 700 : 650 }} /> : null}
+          {drawerOpen ? <ListItemText primary={t(item.title)} primaryTypographyProps={{ noWrap: true, fontSize: '0.82rem', fontWeight: selected ? 700 : 650 }} /> : null}
         </ListItemButton>
       </Tooltip>
     );
@@ -109,15 +113,13 @@ export default function DashboardLayout() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.9, minWidth: 0 }}>
           <Box component="img" src={logoYoungone} alt="Youngone" sx={{ width: drawerOpen ? 92 : 30, height: 'auto', opacity: 0.92, flexShrink: 0 }} />
           {drawerOpen ? (
-            <Typography sx={{ maxWidth: 105, color: '#183658', fontSize: '0.72rem', lineHeight: 1.15, fontWeight: 700 }}>
-              Meeting Room System
-            </Typography>
+            <Typography sx={{ maxWidth: 105, color: '#183658', fontSize: '0.72rem', lineHeight: 1.15, fontWeight: 700 }}>{t("Meeting Room System")}</Typography>
           ) : null}
         </Box>
       </Box>
 
       <Box sx={{ flex: 1, overflowY: 'auto', px: drawerOpen ? 0.75 : 0.45, py: drawerOpen ? 1 : 0.75 }}>
-        {drawerOpen ? <Typography sx={{ px: 1.3, pt: 0.5, pb: 0.45, fontSize: '0.64rem', fontWeight: 800, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.65 }}>Workspace</Typography> : null}
+        {drawerOpen ? <Typography sx={{ px: 1.3, pt: 0.5, pb: 0.45, fontSize: '0.64rem', fontWeight: 800, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.65 }}>{t("Workspace")}</Typography> : null}
         <List disablePadding>{bookingItems.map(navItem)}</List>
 
         {managementItems.length ? <>
@@ -125,7 +127,7 @@ export default function DashboardLayout() {
           {drawerOpen ? (
             <ListItemButton onClick={() => setManagementOpen((v) => !v)} sx={{ minHeight: 36, mx: 0.55, px: 1.2, borderRadius: 1.25, color: '#61758B', '&:hover': { bgcolor: '#F4F7FA' } }}>
               <ListItemIcon sx={{ minWidth: 31, color: '#61758B' }}><SettingsSuggestOutlined sx={{ fontSize: 19 }} /></ListItemIcon>
-              <ListItemText primary="Management" primaryTypographyProps={{ fontSize: '0.8rem', fontWeight: 700 }} />
+              <ListItemText primary={t("Management")} primaryTypographyProps={{ fontSize: '0.8rem', fontWeight: 700 }} />
               {managementOpen ? <ExpandLess sx={{ fontSize: 18 }} /> : <ExpandMore sx={{ fontSize: 18 }} />}
             </ListItemButton>
           ) : null}
@@ -139,7 +141,7 @@ export default function DashboardLayout() {
           {drawerOpen ? (
             <ListItemButton onClick={() => setAdminOpen((v) => !v)} sx={{ minHeight: 36, mx: 0.55, px: 1.2, borderRadius: 1.25, color: '#61758B', '&:hover': { bgcolor: '#F4F7FA' } }}>
               <ListItemIcon sx={{ minWidth: 31, color: '#61758B' }}><AdminPanelSettingsOutlined sx={{ fontSize: 19 }} /></ListItemIcon>
-              <ListItemText primary="Admin" primaryTypographyProps={{ fontSize: '0.8rem', fontWeight: 700 }} />
+              <ListItemText primary={t("Admin")} primaryTypographyProps={{ fontSize: '0.8rem', fontWeight: 700 }} />
               {adminOpen ? <ExpandLess sx={{ fontSize: 18 }} /> : <ExpandMore sx={{ fontSize: 18 }} />}
             </ListItemButton>
           ) : null}
@@ -151,7 +153,8 @@ export default function DashboardLayout() {
 
       {drawerOpen ? (
         <Box sx={{ px: 1.4, py: 1.1, borderTop: '1px solid #E8EEF5' }}>
-          <Typography sx={{ fontSize: '0.65rem', color: '#94A3B8', fontWeight: 650 }}>{APP_BRANDING.footerCredit}</Typography>
+          <Typography sx={{ fontSize: '0.65rem', color: '#94A3B8', fontWeight: 650 }}>{t(APP_BRANDING.footerCredit)}</Typography>
+          <Typography sx={{ fontSize: '0.65rem', color: 'primary.main', fontWeight: 650 }}>v{packageJson.version}</Typography>
         </Box>
       ) : null}
     </Box>
@@ -205,10 +208,11 @@ export default function DashboardLayout() {
             <MenuRounded sx={{ fontSize: 20 }} />
           </IconButton>
           <Stack spacing={0.1} sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ color: '#183658', fontSize: '1rem', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{meta[0]}</Typography>
-            <Typography sx={{ color: '#71849A', fontSize: '0.76rem', fontWeight: 600 }}>{meta[1]}</Typography>
+            <Typography sx={{ color: '#183658', fontSize: '1rem', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t(meta[0])}</Typography>
+            <Typography sx={{ color: '#71849A', fontSize: '0.76rem', fontWeight: 600 }}>{t(meta[1])}</Typography>
           </Stack>
-          <Tooltip title={unreadNotificationCount > 0 ? `${unreadNotificationCount} unread notification${unreadNotificationCount > 1 ? 's' : ''}` : 'Notifications'}>
+          <LanguageSwitcher />
+          <Tooltip title={t(unreadNotificationCount > 0 ? `${unreadNotificationCount} unread notification${unreadNotificationCount > 1 ? 's' : ''}` : 'Notifications')}>
             <IconButton
               onClick={(e) => setNotificationAnchorEl(e.currentTarget)}
               sx={{ width: 38, height: 38, borderRadius: 1.5, color: unreadNotificationCount > 0 ? '#245FB8' : '#61758B', bgcolor: unreadNotificationCount > 0 ? '#EEF4FF' : '#F7F9FC', border: '1px solid #E3EAF2', '&:hover': { bgcolor: '#EEF4FF' } }}
@@ -227,8 +231,8 @@ export default function DashboardLayout() {
           >
             <Box sx={{ px: 1.7, py: 1.25, display: 'flex', alignItems: 'center', gap: 1, borderBottom: '1px solid #E8EEF5', bgcolor: '#FBFCFE' }}>
               <Box sx={{ flex: 1 }}>
-                <Typography sx={{ fontSize: '0.88rem', fontWeight: 800, color: '#183658' }}>Notifications</Typography>
-                <Typography sx={{ fontSize: '0.67rem', color: '#71849A' }}>{unreadNotificationCount ? `${unreadNotificationCount} unread` : 'You are all caught up'}</Typography>
+                <Typography sx={{ fontSize: '0.88rem', fontWeight: 800, color: '#183658' }}>{t("Notifications")}</Typography>
+                <Typography sx={{ fontSize: '0.67rem', color: '#71849A' }}>{t(unreadNotificationCount ? `${unreadNotificationCount} unread` : 'You are all caught up')}</Typography>
               </Box>
               <Button
                 size="small"
@@ -236,14 +240,14 @@ export default function DashboardLayout() {
                 disabled={unreadNotificationCount === 0}
                 onClick={(e) => { e.stopPropagation(); markAllNotificationsRead(); }}
                 sx={{ textTransform: 'none', fontSize: '0.7rem', fontWeight: 750, minWidth: 0, px: 1 }}
-              >Mark all read</Button>
+              >{t("Mark all read")}</Button>
             </Box>
             <Box sx={{ maxHeight: 405, overflowY: 'auto' }}>
               {appNotifications.length === 0 ? (
                 <Box sx={{ px: 2, py: 4.5, textAlign: 'center' }}>
                   <NotificationsNoneOutlined sx={{ fontSize: 32, color: '#B4C0CD', mb: 0.7 }} />
-                  <Typography sx={{ fontSize: '0.78rem', fontWeight: 750, color: '#52677D' }}>No notifications yet</Typography>
-                  <Typography sx={{ fontSize: '0.67rem', color: '#8A9AAD', mt: 0.3 }}>Booking and system changes will appear here.</Typography>
+                  <Typography sx={{ fontSize: '0.78rem', fontWeight: 750, color: '#52677D' }}>{t("No notifications yet")}</Typography>
+                  <Typography sx={{ fontSize: '0.67rem', color: '#8A9AAD', mt: 0.3 }}>{t("Booking and system changes will appear here.")}</Typography>
                 </Box>
               ) : appNotifications.map((item) => (
                 <MenuItem
@@ -256,10 +260,10 @@ export default function DashboardLayout() {
                   </Box>
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Stack direction="row" alignItems="baseline" spacing={1}>
-                      <Typography sx={{ flex: 1, fontSize: '0.76rem', fontWeight: item.read ? 700 : 820, color: '#183658', lineHeight: 1.3 }}>{item.title}</Typography>
-                      <Typography sx={{ fontSize: '0.61rem', color: '#94A3B8', flexShrink: 0 }}>{notificationTime(item.createdAt)}</Typography>
+                      <Typography sx={{ flex: 1, fontSize: '0.76rem', fontWeight: item.read ? 700 : 820, color: '#183658', lineHeight: 1.3 }}>{t(item.title)}</Typography>
+                      <Typography sx={{ fontSize: '0.61rem', color: '#94A3B8', flexShrink: 0 }}>{t(notificationTime(item.createdAt))}</Typography>
                     </Stack>
-                    <Typography sx={{ mt: 0.25, fontSize: '0.69rem', color: '#60758A', lineHeight: 1.4 }}>{item.message}</Typography>
+                    <Typography sx={{ mt: 0.25, fontSize: '0.69rem', color: '#60758A', lineHeight: 1.4 }}>{t(item.message)}</Typography>
                   </Box>
                 </MenuItem>
               ))}
@@ -270,16 +274,16 @@ export default function DashboardLayout() {
             <Avatar sx={{ width: 38, height: 38, bgcolor: '#EAF1FF', color: '#3F78FF', border: '2px solid #9EBBFF', fontSize: '0.82rem', fontWeight: 800 }}>{user?.initials || user?.fullName?.slice(0, 2).toUpperCase() || 'U'}</Avatar>
           </IconButton>
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)} PaperProps={{ sx: { mt: 0.6, minWidth: 220, borderRadius: 1.25, border: '1px solid #E8EEF5', boxShadow: '0 18px 60px rgba(24,54,84,.14)' } }}>
-            <Box sx={{ px: 2, py: 1.3 }}><Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#183658' }}>{user?.fullName || 'User'}</Typography><Typography sx={{ fontSize: '0.7rem', color: '#71849A' }}>{user?.email || ''}</Typography><Typography sx={{ mt: .2, fontSize: '0.64rem', color: user?.role === ROLES.ADMIN ? '#7C3AED' : '#4680FF', fontWeight: 800 }}>{user?.role || ROLES.USER}</Typography></Box>
+            <Box sx={{ px: 2, py: 1.3 }}><Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#183658' }}>{user?.fullName || t('User')}</Typography><Typography sx={{ fontSize: '0.7rem', color: '#71849A' }}>{user?.email || ''}</Typography><Typography sx={{ mt: .2, fontSize: '0.64rem', color: user?.role === ROLES.ADMIN ? '#7C3AED' : '#4680FF', fontWeight: 800 }}>{t(user?.role || ROLES.USER)}</Typography></Box>
             <Divider />
-            <MenuItem onClick={() => { logout(); setAnchorEl(null); navigate('/login', { replace: true }); }} sx={{ fontSize: '0.78rem', gap: 1 }}><LogoutOutlined sx={{ fontSize: 18 }} /> Sign out</MenuItem>
+            <MenuItem onClick={() => { logout(); setAnchorEl(null); navigate('/login', { replace: true }); }} sx={{ fontSize: '0.78rem', gap: 1 }}><LogoutOutlined sx={{ fontSize: 18 }} />{t(" Sign out")}</MenuItem>
           </Menu>
         </Toolbar>
       </AppBar>
 
       <Snackbar open={Boolean(notification)} autoHideDuration={3200} onClose={clearNotification} anchorOrigin={{ vertical: 'top', horizontal: 'right' }} sx={{ mt: 6.5 }}>
         <Alert onClose={clearNotification} severity={notification?.severity || 'success'} variant="filled" sx={{ width: '100%', minWidth: 320 }}>
-          {notification?.message || ''}
+          {t(notification?.message || '')}
         </Alert>
       </Snackbar>
 
@@ -287,7 +291,7 @@ export default function DashboardLayout() {
         <Toolbar sx={{ minHeight: `${LAYOUT_DIMENSIONS.headerHeight}px !important`, p: 0 }} />
         <Box sx={{ minHeight: 'calc(100vh - 72px)', display: 'flex', flexDirection: 'column' }}>
           <Box sx={{ flex: 1 }}><Outlet /></Box>
-          <Box sx={{ px: 0.8, py: 1.2, textAlign: 'center' }}><Typography sx={{ fontSize: '0.66rem', color: '#94A3B8' }}>Meeting Room Booking System</Typography></Box>
+          <Box sx={{ px: 0.8, py: 1.2, textAlign: 'center' }}><Typography sx={{ fontSize: '0.66rem', color: '#94A3B8' }}>{t("Meeting Room Booking System")}</Typography></Box>
         </Box>
       </Box>
     </Box>

@@ -1,9 +1,11 @@
+import { t, useLanguage, locationLabel } from '../i18n/language';
 import TimeSelect from './TimeSelect.jsx';
 import { formatTime } from '../utils/date.js';
 import { BOOKING_DEFAULTS } from '../constants/booking.js';
 import { BOOKING_STATUS, BOOKING_STATUS_GROUPS, ROOM_STATUS } from '../constants/statuses.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
+import 'dayjs/locale/vi';
 import globalApi from '../routes/globalApi';
 import { BOOKING_LIMITS, minutesOf, overlaps } from '../utils/bookingRules';
 import { bookingDateBounds, firstSelectableBookingDate, isBookableDate, isFutureBookingStart, minimumStartTime, minimumEndTime, nextBookingSlot, timeFromMinutes, bookingDateNotice, bookingStartNotice } from '../utils/bookingDate.js';
@@ -30,6 +32,7 @@ export default function BookingDialog({
   defaultStartTime = '',
   defaultEndTime = ''
 }) {
+  const language = useLanguage();
   const { user: sessionUser } = useAuth();
   const { equipment } = useAppData();
   const [availability, setAvailability] = useState({ date: '', rows: [], loading: false, error: '' });
@@ -165,56 +168,53 @@ export default function BookingDialog({
 
   return <><Dialog open={open} onClose={requestClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 1.5, overflow: 'hidden' } }}>
     <Box sx={{ backgroundImage: `linear-gradient(90deg,rgba(255,255,255,.94),rgba(255,255,255,.72)),url(${bookingBackground})`, backgroundSize: 'cover', backgroundPosition: 'center', borderBottom: '1px solid #E3EAF1' }}>
-      <DialogTitle sx={{ pb: .4, fontSize: '1.1rem', fontWeight: 850, color: '#173B63' }}>{booking ? 'Edit Meeting Booking' : 'New Meeting Room Booking'}</DialogTitle>
-      <Typography sx={{ px: 3, pb: 1.4, fontSize: '.68rem', color: '#61758B' }}>{booking ? 'Only pending booking requests can be edited.' : 'Create a request and send it to Admin for approval.'}</Typography>
+      <DialogTitle sx={{ pb: .4, fontSize: '1.1rem', fontWeight: 850, color: '#173B63' }}>{t(booking ? 'Edit Meeting Booking' : 'New Meeting Room Booking')}</DialogTitle>
+      <Typography sx={{ px: 3, pb: 1.4, fontSize: '.68rem', color: '#61758B' }}>{t(booking ? 'Only pending booking requests can be edited.' : 'Create a request and send it to Admin for approval.')}</Typography>
     </Box>
     <DialogContent dividers>
       <Stack spacing={1.5} sx={{ pt: .4 }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.1}>
-          <TextField label="Booked by" size="small" fullWidth value={bookedByName} InputProps={{ readOnly: true }} />
-          <TextField label="Domain / account" size="small" fullWidth value={bookedByAccount || bookedByEmail} InputProps={{ readOnly: true }} />
+          <TextField label={t("Booked by")} size="small" fullWidth value={bookedByName} InputProps={{ readOnly: true }} />
+          <TextField label={t("Domain / account")} size="small" fullWidth value={bookedByAccount || bookedByEmail} InputProps={{ readOnly: true }} />
         </Stack>
-        <Typography sx={{ mt: -1, fontSize: '.64rem', color: '#71849A' }}>The booking owner is taken from the authenticated account and cannot be edited.</Typography>
-        <TextField label="Meeting title" size="small" fullWidth value={form.title} onChange={change('title')} />
-        <TextField label="Meeting room" select size="small" fullWidth value={form.roomId} onChange={change('roomId')}>{activeRooms.map((room) => <MenuItem key={room.id} value={room.id}>{room.name} · {room.capacity} seats · {room.location}</MenuItem>)}</TextField>
+        <Typography sx={{ mt: -1, fontSize: '.64rem', color: '#71849A' }}>{t("The booking owner is taken from the authenticated account and cannot be edited.")}</Typography>
+        <TextField label={t("Meeting title")} size="small" fullWidth value={form.title} onChange={change('title')} />
+        <TextField label={t("Meeting room")} select size="small" fullWidth value={form.roomId} onChange={change('roomId')}>{activeRooms.map((room) => <MenuItem key={room.id} value={room.id}>{room.name} · {room.capacity}{t(" seats · ")}{locationLabel(room.location)}</MenuItem>)}</TextField>
         <Box sx={{ borderRadius: 1.5, p: 1.6, bgcolor: '#F5F8FE', border: '1px solid #E1EAF6' }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} sx={{ mb: 1 }}><Typography sx={{ fontWeight: 800, fontSize: '.75rem', color: '#224A78' }}>Equipment in this room</Typography><Typography sx={{ fontSize: '.69rem', color: '#8296B0' }}>{selectedRoom ? `${selectedRoom.capacity} seats` : 'Choose a room'}</Typography></Stack>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} sx={{ mb: 1 }}><Typography sx={{ fontWeight: 800, fontSize: '.75rem', color: '#224A78' }}>{t("Equipment in this room")}</Typography><Typography sx={{ fontSize: '.69rem', color: '#8296B0' }}>{t(selectedRoom ? `${selectedRoom.capacity} seats` : 'Choose a room')}</Typography></Stack>
           <EquipmentPills ids={selectedRoom?.equipmentIds} equipment={equipment} limit={0} emptyLabel={selectedRoom ? 'No equipment assigned to this room' : 'Select a meeting room to see its equipment'} />
         </Box>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.1}>
-          <TextField label="Date" type="date" size="small" fullWidth value={form.date} onChange={changeDate} InputLabelProps={{ shrink: true }} error={dateTouched && !dateValid} helperText={dateTouched && !dateValid ? (sundaySelected ? 'Sunday is not available for booking.' : `Choose a date from ${minDate} to ${maxDate}.`) : ''} />
-          <TimeSelect label="Start time" size="small" fullWidth value={form.startTime} onChange={changeStart} min={minStartTime} max={BOOKING_DEFAULTS.latestStartTime} preserveCurrentValue={Boolean(booking)} />
-          <TimeSelect label="End time" size="small" fullWidth value={form.endTime} onChange={change('endTime')} min={minEndTime} max={BUSINESS_END} preserveCurrentValue={Boolean(booking)} />
+          <TextField label={t("Date")} type="date" size="small" fullWidth value={form.date} onChange={changeDate} InputLabelProps={{ shrink: true }} error={dateTouched && !dateValid} helperText={t(dateTouched && !dateValid ? (sundaySelected ? 'Sunday is not available for booking.' : `Choose a date from ${minDate} to ${maxDate}.`) : '')} />
+          <TimeSelect label={t("Start time")} size="small" fullWidth value={form.startTime} onChange={changeStart} min={minStartTime} max={BOOKING_DEFAULTS.latestStartTime} preserveCurrentValue={Boolean(booking)} />
+          <TimeSelect label={t("End time")} size="small" fullWidth value={form.endTime} onChange={change('endTime')} min={minEndTime} max={BUSINESS_END} preserveCurrentValue={Boolean(booking)} />
         </Stack>
-        <TextField label="Participants" type="number" size="small" fullWidth value={form.participants} onChange={change('participants')} error={!capacityValid} helperText={!capacityValid ? `Room capacity is ${selectedRoom?.capacity || 0} people.` : selectedRoom ? `Capacity: ${selectedRoom.capacity} people` : ''} inputProps={{ min: 1, max: selectedRoom?.capacity }} />
-        {!timeValid && form.startTime && form.endTime && <Typography sx={{ fontSize: '.68rem', color: '#D32F2F' }}>End time must be later than start time.</Typography>}
-        {timeValid && !businessHoursValid && <Typography sx={{ fontSize: '.72rem', color: '#D32F2F' }}>Bookings are allowed only from 07:00 to 18:00.</Typography>}
-        {timeValid && !durationValid && <Alert severity="warning" sx={{ py: .2 }}>Duration must be between 15 minutes and 11 hours (full working day).</Alert>}
-        {dateValid && !futureValid && <Alert severity="warning" sx={{ py: .2 }}>Choose a future start time.</Alert>}
+        <TextField label={t("Participants")} type="number" size="small" fullWidth value={form.participants} onChange={change('participants')} error={!capacityValid} helperText={t(!capacityValid ? `Room capacity is ${selectedRoom?.capacity || 0} people.` : selectedRoom ? `Capacity: ${selectedRoom.capacity} people` : '')} inputProps={{ min: 1, max: selectedRoom?.capacity }} />
+        {!timeValid && form.startTime && form.endTime && <Typography sx={{ fontSize: '.68rem', color: '#D32F2F' }}>{t("End time must be later than start time.")}</Typography>}
+        {timeValid && !businessHoursValid && <Typography sx={{ fontSize: '.72rem', color: '#D32F2F' }}>{t("Bookings are allowed only from 07:00 to 18:00.")}</Typography>}
+        {timeValid && !durationValid && <Alert severity="warning" sx={{ py: .2 }}>{t("Duration must be between 15 minutes and 11 hours (full working day).")}</Alert>}
+        {dateValid && !futureValid && <Alert severity="warning" sx={{ py: .2 }}>{t("Choose a future start time.")}</Alert>}
         {roomConflict && <Alert severity="error" sx={{ py: .4 }}>
           <Stack spacing={.5}>
-            <Typography sx={{ fontSize: '.8rem', fontWeight: 800 }}>This room is already booked</Typography>
-            <Typography sx={{ fontSize: '.76rem' }}><strong>Booked time:</strong> {approvedTimeRanges}</Typography>
-            <Typography sx={{ fontSize: '.76rem' }}><strong>Your time:</strong> {selectedTimeRange}</Typography>
-            <Typography sx={{ fontSize: '.76rem' }}>You cannot book an overlapping time. Please choose another time or room.</Typography>
+            <Typography sx={{ fontSize: '.8rem', fontWeight: 800 }}>{t("This room is already booked")}</Typography>
+            <Typography sx={{ fontSize: '.76rem' }}><strong>{t("Booked time:")}</strong> {approvedTimeRanges}</Typography>
+            <Typography sx={{ fontSize: '.76rem' }}><strong>{t("Your time:")}</strong> {selectedTimeRange}</Typography>
+            <Typography sx={{ fontSize: '.76rem' }}>{t("You cannot book an overlapping time. Please choose another time or room.")}</Typography>
           </Stack>
         </Alert>}
         {competingPending.length > 0 && !roomConflict && <Alert severity="warning" sx={{ py: .4 }}>
           <Stack spacing={.5}>
-            <Typography sx={{ fontSize: '.8rem', fontWeight: 800 }}>Another request is waiting for approval</Typography>
-            <Typography sx={{ fontSize: '.76rem' }}><strong>Requested time:</strong> {pendingTimeRanges}</Typography>
-            <Typography sx={{ fontSize: '.76rem' }}>You can still request this time. The Admin or room manager can approve only one overlapping request.</Typography>
+            <Typography sx={{ fontSize: '.8rem', fontWeight: 800 }}>{t("Another request is waiting for approval")}</Typography>
+            <Typography sx={{ fontSize: '.76rem' }}><strong>{t("Requested time:")}</strong> {pendingTimeRanges}</Typography>
+            <Typography sx={{ fontSize: '.76rem' }}>{t("You can still request this time. The Admin or room manager can approve only one overlapping request.")}</Typography>
           </Stack>
         </Alert>}
-        {availability.loading && availability.date === form.date && <Typography variant="caption" color="text.secondary">Checking room availability...</Typography>}
-        {availability.error && availability.date === form.date && <Alert severity="warning" sx={{ py: .2 }}>Live availability could not be checked. The server will check when you submit.</Alert>}
+        {availability.loading && availability.date === form.date && <Typography variant="caption" color="text.secondary">{t("Checking room availability...")}</Typography>}
+        {availability.error && availability.date === form.date && <Alert severity="warning" sx={{ py: .2 }}>{t("Live availability could not be checked. The server will check when you submit.")}</Alert>}
         {roomSlots.length > 0 && !availability.loading && <Box sx={{ p: 1.5, bgcolor: '#F7F9FC', borderRadius: '5px', border: '1px solid #E2E9F1' }}>
-          <Typography sx={{ fontSize: '.82rem', fontWeight: 800, color: '#224A78' }}>
-            Room bookings on {dayjs(form.date).format('DD MMM YYYY')}
+          <Typography sx={{ fontSize: '.82rem', fontWeight: 800, color: '#224A78' }}>{t("Room bookings on ")}{dayjs(form.date).locale(language).format(language === 'vi' ? 'DD/MM/YYYY' : 'DD MMM YYYY')}
           </Typography>
-          <Typography sx={{ mt: .35, fontSize: '.76rem', color: '#607890' }}>
-            The following times are already booked or waiting for approval.
-          </Typography>
+          <Typography sx={{ mt: .35, fontSize: '.76rem', color: '#607890' }}>{t("The following times are already booked or waiting for approval.")}</Typography>
           <Stack spacing={1} sx={{ mt: 1.25 }}>
             {roomSlots.map((row, i) => {
               const pending = row.status === BOOKING_STATUS.PENDING;
@@ -222,53 +222,44 @@ export default function BookingDialog({
               return <Box key={`${row.roomId}-${row.startAt}-${i}`} sx={{ pl: 1.25, py: .3, borderLeft: `3px solid ${pending ? '#D18B15' : '#268065'}` }}>
                 <Typography sx={{ fontSize: '.79rem', color: '#244567', fontWeight: 750 }}>{slotText(row)}</Typography>
                 <Typography sx={{ mt: .2, fontSize: '.76rem', fontWeight: 650, color: pending ? '#91610B' : '#24724F' }}>
-                  {pending ? 'Waiting for approval — not confirmed yet' : 'Already booked — confirmed'}
+                  {t(pending ? 'Waiting for approval — not confirmed yet' : 'Already booked — confirmed')}
                 </Typography>
                 {overlapsSelectedTime && <Typography sx={{ mt: .3, fontSize: '.75rem', lineHeight: 1.5, color: pending ? '#805A18' : '#B42318' }}>
-                  {pending
+                  {t(pending
                     ? 'This overlaps with your chosen time. You can still send a request, but only one can be approved.'
-                    : 'This overlaps with your chosen time. Please choose another time or room.'}
+                    : 'This overlaps with your chosen time. Please choose another time or room.')}
                 </Typography>}
               </Box>;
             })}
           </Stack>
-          {timeValid && !roomHasSelectedOverlap && <Typography sx={{ mt: 1.25, fontSize: '.76rem', fontWeight: 600, color: '#277251' }}>
-            Your selected time does not overlap with any of these bookings.
-          </Typography>}
+          {timeValid && !roomHasSelectedOverlap && <Typography sx={{ mt: 1.25, fontSize: '.76rem', fontWeight: 600, color: '#277251' }}>{t("Your selected time does not overlap with any of these bookings.")}</Typography>}
         </Box>}
-        <Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>Booking hours: Monday–Saturday, 07:00–18:00. Maximum 90 days ahead; 15 minutes–11 hours per meeting (full day: 07:00–18:00).</Typography>
-        <TextField label="Purpose / Note" size="small" multiline minRows={3} fullWidth value={form.note} onChange={change('note')} />
+        <TextField label={t("Purpose / Note")} size="small" multiline minRows={3} fullWidth value={form.note} onChange={change('note')} />
       </Stack>
     </DialogContent>
-    <DialogActions sx={{ px: 2.4, py: 1.4 }}><Button disabled={saving} onClick={requestClose}>Cancel</Button><Button disabled={!valid || saving} variant="contained" onClick={submit}>{saving ? 'Saving...' : (booking ? 'Save Changes' : 'Submit Booking')}</Button></DialogActions>
+    <DialogActions sx={{ px: 2.4, py: 1.4 }}><Button disabled={saving} onClick={requestClose}>{t("Cancel")}</Button><Button disabled={!valid || saving} variant="contained" onClick={submit}>{t(saving ? 'Saving...' : (booking ? 'Save Changes' : 'Submit Booking'))}</Button></DialogActions>
   </Dialog>
-  <BookingTimeNotice message={bookingTimeNotice} onClose={() => setBookingTimeNotice('')} />
-  <ConfirmDialog open={confirmPendingOverlap} title="Another request is waiting for approval"
+  <BookingTimeNotice message={t(bookingTimeNotice)} onClose={() => setBookingTimeNotice('')} />
+  <ConfirmDialog open={confirmPendingOverlap} title={t("Another request is waiting for approval")}
     content={<Stack spacing={1.3}>
       <Box sx={{ px: 1.35, py: 1.1, bgcolor: '#F4F7FB', border: '1px solid #E3EAF3', borderRadius: '5px' }}>
-        <Typography sx={{ fontSize: '.73rem', color: '#61758B' }}>Existing request for this room</Typography>
+        <Typography sx={{ fontSize: '.73rem', color: '#61758B' }}>{t("Existing request for this room")}</Typography>
         <Typography sx={{ mt: .2, fontSize: '.88rem', fontWeight: 800, color: '#224A78' }}>{pendingTimeRanges}</Typography>
-        <Typography sx={{ mt: .25, fontSize: '.74rem', color: '#99610A' }}>Waiting for approval</Typography>
+        <Typography sx={{ mt: .25, fontSize: '.74rem', color: '#99610A' }}>{t("Waiting for approval")}</Typography>
       </Box>
       <Box>
-        <Typography sx={{ fontSize: '.8rem', fontWeight: 800, color: '#243C57' }}>1. You can still send your request</Typography>
-        <Typography sx={{ mt: .25, fontSize: '.78rem', lineHeight: 1.55, color: '#536B82' }}>
-          Your selected time is {selectedTimeRange}. Your request will also wait for approval.
-        </Typography>
+        <Typography sx={{ fontSize: '.8rem', fontWeight: 800, color: '#243C57' }}>{t("1. You can still send your request")}</Typography>
+        <Typography sx={{ mt: .25, fontSize: '.78rem', lineHeight: 1.55, color: '#536B82' }}>{t("Your selected time is ")}{selectedTimeRange}{t(". Your request will also wait for approval.")}</Typography>
       </Box>
       <Box>
-        <Typography sx={{ fontSize: '.8rem', fontWeight: 800, color: '#243C57' }}>2. Only one request can be approved</Typography>
-        <Typography sx={{ mt: .25, fontSize: '.78rem', lineHeight: 1.55, color: '#536B82' }}>
-          The Admin or room manager will choose one. If another overlapping request is approved, yours will be rejected.
-        </Typography>
+        <Typography sx={{ fontSize: '.8rem', fontWeight: 800, color: '#243C57' }}>{t("2. Only one request can be approved")}</Typography>
+        <Typography sx={{ mt: .25, fontSize: '.78rem', lineHeight: 1.55, color: '#536B82' }}>{t("The Admin or room manager will choose one. If another overlapping request is approved, yours will be rejected.")}</Typography>
       </Box>
-      <Typography sx={{ pt: .2, fontSize: '.82rem', fontWeight: 750, color: '#243C57' }}>
-        Do you want to submit your request?
-      </Typography>
+      <Typography sx={{ pt: .2, fontSize: '.82rem', fontWeight: 750, color: '#243C57' }}>{t("Do you want to submit your request?")}</Typography>
     </Stack>}
-    confirmText="Submit My Request" confirmColor="warning"
+    confirmText={t("Submit My Request")} confirmColor="warning"
     onClose={() => setConfirmPendingOverlap(false)}
     onConfirm={() => { setConfirmPendingOverlap(false); saveBooking(); }} />
-  <ConfirmDialog open={confirmDiscard} title="Discard changes?" message="Any changes to this booking form will be lost." confirmText="Discard changes" confirmColor="warning" onClose={() => setConfirmDiscard(false)} onConfirm={() => { setConfirmDiscard(false); onClose(); }} />
+  <ConfirmDialog open={confirmDiscard} title={t("Discard changes?")} message={t("Any changes to this booking form will be lost.")} confirmText={t("Discard changes")} confirmColor="warning" onClose={() => setConfirmDiscard(false)} onConfirm={() => { setConfirmDiscard(false); onClose(); }} />
   </>;
 }

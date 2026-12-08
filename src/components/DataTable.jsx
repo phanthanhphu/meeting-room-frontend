@@ -1,3 +1,4 @@
+import { t, useLanguage, locationLabel } from '../i18n/language';
 import { useMemo, useState } from 'react';
 import {
   Box,
@@ -43,6 +44,7 @@ export default function DataTable({
   dense = true,
   loading = false
 }) {
+  const language = useLanguage();
   const [draftSearchValues, setDraftSearchValues] = useState({});
   const [appliedSearchValues, setAppliedSearchValues] = useState({});
   const [draftFilterValues, setDraftFilterValues] = useState({});
@@ -141,14 +143,14 @@ export default function DataTable({
         <FilterToolbar sx={{ px: 1.4, py: 1.3, borderBottom: '1px solid #DFE7EF', bgcolor: '#FFFFFF' }}
           actions={<>
             {(effectiveSearchFields.length > 0 || effectiveFilters.length > 0) && <>
-              <Button size="small" variant="contained" startIcon={<SearchOutlined />} onClick={applySearch}>Search</Button>
-              <Button size="small" variant="outlined" startIcon={<RestartAltOutlined />} onClick={resetSearch}>Reset</Button>
+              <Button size="small" variant="contained" startIcon={<SearchOutlined />} onClick={applySearch}>{t("Search")}</Button>
+              <Button size="small" variant="outlined" startIcon={<RestartAltOutlined />} onClick={resetSearch}>{t("Reset")}</Button>
             </>}
             {toolbarRight}
           </>}
-          summary={<Typography sx={{ fontSize: '.7rem', color: '#71849A' }}>{filteredRows.length} record{filteredRows.length === 1 ? '' : 's'}</Typography>}>
+          summary={<Typography sx={{ fontSize: '.7rem', color: '#71849A' }}>{language === 'vi' ? `${filteredRows.length} bản ghi` : `${filteredRows.length} record${filteredRows.length === 1 ? '' : 's'}`}</Typography>}>
           {effectiveSearchFields.map((field) => (
-            <TextField key={field.key} size="small" label={field.label}
+            <TextField key={field.key} size="small" label={t(field.label)}
               value={draftSearchValues[field.key] || ''}
               onChange={(event) => setDraftSearchValues((current) => ({ ...current, [field.key]: event.target.value }))}
               onKeyDown={(event) => { if (event.key === 'Enter') applySearch(); }}
@@ -159,11 +161,11 @@ export default function DataTable({
               <Select displayEmpty value={draftFilterValues[filter.key] || ''}
                 onChange={(event) => setDraftFilterValues((current) => ({ ...current, [filter.key]: event.target.value }))}
                 sx={{ height: 36, bgcolor: '#FFF', fontSize: '.72rem' }}>
-                <MenuItem value="">All {filter.label}</MenuItem>
+                <MenuItem value="">{t(`All ${filter.label}`) !== `All ${filter.label}` ? t(`All ${filter.label}`) : `${t('All')} ${t(filter.label)}`}</MenuItem>
                 {(filter.options || []).map((option) => {
                   const value = typeof option === 'object' ? option.value : option;
                   const label = typeof option === 'object' ? option.label : option;
-                  return <MenuItem value={value} key={value}>{label}</MenuItem>;
+                  return <MenuItem value={value} key={value}>{['status', 'role', 'category', 'active'].includes(filter.key) || typeof option === 'object' ? t(label) : filter.key === 'location' ? locationLabel(label) : label}</MenuItem>;
                 })}
               </Select>
             </FormControl>
@@ -171,12 +173,12 @@ export default function DataTable({
         </FilterToolbar>
       )}
 
-      <Typography sx={{ display: { xs: 'block', md: 'none' }, px: 1.5, py: .7, color: 'text.secondary', fontSize: '.75rem' }}>Swipe horizontally to view all table columns.</Typography>
+      <Typography sx={{ display: { xs: 'block', md: 'none' }, px: 1.5, py: .7, color: 'text.secondary', fontSize: '.75rem' }}>{t("Swipe horizontally to view all table columns.")}</Typography>
       <TableContainer sx={{ overflowX: 'auto', maxHeight: 570, minHeight: 250 }}>
         <Table stickyHeader size={dense ? 'small' : 'medium'} sx={{ minWidth: 850, borderCollapse: 'separate', borderSpacing: 0, borderLeft: '1px solid #DFE7EF', borderTop: '1px solid #DFE7EF' }}>
           <TableHead>
             <TableRow>
-              <TableCell align="center" sx={{ width: 58, whiteSpace: 'nowrap', borderRight: '1px solid #DFE7EF !important', borderBottom: '1px solid #D7E1EB !important', py: .9, fontWeight: 800 }}>No.</TableCell>
+              <TableCell align="center" sx={{ width: 58, whiteSpace: 'nowrap', borderRight: '1px solid #DFE7EF !important', borderBottom: '1px solid #D7E1EB !important', py: .9, fontWeight: 800 }}>{t("No.")}</TableCell>
               {columns.map((column) => (
                 <TableCell
                   key={column.key}
@@ -192,8 +194,8 @@ export default function DataTable({
                   }}
                 >
                   <Stack direction="row" spacing={0.25} alignItems="center" justifyContent={column.align === 'right' ? 'flex-end' : column.align === 'center' ? 'center' : 'flex-start'}>
-                    <span>{column.label}</span>
-                    <Tooltip title={column.sortable === false || column.key === 'actions' ? '' : 'Sort'}>{sortIcon(column) || <span />}</Tooltip>
+                    <span>{t(column.label)}</span>
+                    <Tooltip title={t(column.sortable === false || column.key === 'actions' ? '' : 'Sort')}>{sortIcon(column) || <span />}</Tooltip>
                   </Stack>
                 </TableCell>
               ))}
@@ -209,7 +211,7 @@ export default function DataTable({
                     align={column.align || 'left'}
                     sx={{ borderRight: '1px solid #E2E9F0 !important', borderBottom: '1px solid #E2E9F0 !important', py: .78, bgcolor: '#FFF' }}
                   >
-                    {column.render ? column.render(row) : row[column.key]}
+                    {column.render ? column.render(row) : ['status', 'role', 'category'].includes(column.key) ? t(row[column.key]) : column.key === 'location' ? locationLabel(row[column.key]) : row[column.key]}
                   </TableCell>
                 ))}
               </TableRow>
@@ -217,7 +219,7 @@ export default function DataTable({
             {(loading || !visibleRows.length) && (
               <TableRow>
                 <TableCell colSpan={columns.length + 1} sx={{ borderRight: '1px solid #E2E9F0 !important', borderBottom: '1px solid #E2E9F0 !important' }}>
-                  <Box sx={{ py: 4.5, textAlign: 'center' }}><Typography color="text.secondary" sx={{ fontSize: '.76rem' }}>{loading ? 'Loading records...' : (rows.length ? 'No matching records for the selected filters.' : 'No records yet.')}</Typography></Box>
+                  <Box sx={{ py: 4.5, textAlign: 'center' }}><Typography color="text.secondary" sx={{ fontSize: '.76rem' }}>{t(loading ? 'Loading records...' : (rows.length ? 'No matching records for the selected filters.' : 'No records yet.'))}</Typography></Box>
                 </TableCell>
               </TableRow>
             )}
@@ -233,7 +235,9 @@ export default function DataTable({
         rowsPerPage={rowsPerPage}
         onRowsPerPageChange={(event) => { setRowsPerPage(Number(event.target.value)); setPage(0); }}
         rowsPerPageOptions={pageSizeOptions}
-        labelRowsPerPage="Rows per page"
+        labelRowsPerPage={t("Rows per page")}
+        labelDisplayedRows={language === 'vi' ? ({ from, to, count }) => `${from}–${to} / ${count === -1 ? `hơn ${to}` : count}` : undefined}
+        getItemAriaLabel={language === 'vi' ? type => ({ first: 'Trang đầu', last: 'Trang cuối', next: 'Trang sau', previous: 'Trang trước' }[type] || type) : undefined}
         sx={{ borderTop: '1px solid #E3EAF1', bgcolor: '#FBFCFE', '& .MuiTablePagination-toolbar': { minHeight: 46 }, '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': { fontSize: '.7rem' } }}
       />
     </Box>

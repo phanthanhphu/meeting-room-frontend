@@ -45,9 +45,9 @@ const excelDateSerial = (value) => {
   if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() !== month - 1 || calendar.getUTCDate() !== day) return null;
   return (timestamp - Date.UTC(1899, 11, 30)) / 86400000;
 };
-const displayDate = (value) => {
+const displayDate = (value, tr) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : 'All dates';
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : tr('All dates');
 };
 const displayTimestamp = (value) => value ? formatDateTime(value) : '';
 const statusStyle = (status) => ({ APPROVED: 12, COMPLETED: 12, PENDING: 13, REJECTED: 14, CANCELLED: 15 }[status] || 6);
@@ -55,15 +55,15 @@ const statusStyle = (status) => ({ APPROVED: 12, COMPLETED: 12, PENDING: 13, REJ
 const headerCells = (labels, rowNumber) => rowXml(rowNumber,
   labels.map((label, index) => textCell(`${columnName(index + 1)}${rowNumber}`, label, 5)), 32);
 
-function detailsXml(rows, filters, roomName, requesterName, exportedAt) {
+function detailsXml(rows, filters, roomName, requesterName, exportedAt, tr) {
   const headers = ['No.', 'Meeting', 'Booked By', 'Account', 'Email', 'Department', 'Room', 'Meeting Date', 'Time', 'People', 'Status', 'Requested At', 'Approved By', 'Reject Reason'];
   const sheetRows = [
-    band(1, 14, APP_BRANDING.reportHeader, 1, 39),
-    band(2, 14, 'BOOKING LIST  |  PEOPLE WHO BOOKED MEETING ROOMS', 2, 30),
+    band(1, 14, tr(APP_BRANDING.reportHeader), 1, 39),
+    band(2, 14, tr('BOOKING LIST  |  PEOPLE WHO BOOKED MEETING ROOMS'), 2, 30),
     band(3, 14, '', 2, 12),
-    band(4, 14, `Period: ${displayDate(filters.fromDate)} – ${displayDate(filters.toDate)}     |     Room: ${roomName}     |     Requested by: ${requesterName}     |     Status: ${filters.status || 'All'}`, 3, 28),
-    band(5, 14, `Total bookings: ${rows.length}     |     Exported at: ${exportedAt} (Vietnam time)     |     All rows matching the applied screen filters.`, 20, 26),
-    headerCells(headers, 6)
+    band(4, 14, tr('Period: {0} – {1}     |     Room: {2}     |     Requested by: {3}     |     Status: {4}').replace(/\{(\d+)\}/g, (_, i) => [displayDate(filters.fromDate, tr), displayDate(filters.toDate, tr), roomName, requesterName, tr(filters.status || 'All')][Number(i)]), 3, 28),
+    band(5, 14, tr('Total bookings: {0}     |     Exported at: {1} (Vietnam time)     |     All rows matching the applied screen filters.').replace(/\{(\d+)\}/g, (_, i) => [rows.length, exportedAt][Number(i)]), 20, 26),
+    headerCells(headers.map(tr), 6)
   ];
   rows.forEach((item, index) => {
     const number = index + 7;
@@ -80,7 +80,7 @@ function detailsXml(rows, filters, roomName, requesterName, exportedAt) {
       serialDate === null ? textCell(`H${number}`, item.date, baseStyle) : numberCell(`H${number}`, serialDate, index % 2 ? 9 : 8),
       textCell(`I${number}`, item.time, baseStyle),
       numberCell(`J${number}`, item.participants, baseStyle),
-      textCell(`K${number}`, item.status, statusStyle(item.status)),
+      textCell(`K${number}`, tr(item.status), statusStyle(item.status)),
       textCell(`L${number}`, displayTimestamp(item.createdAt), baseStyle),
       textCell(`M${number}`, item.approvedBy, baseStyle),
       textCell(`N${number}`, item.rejectReason, baseStyle)
@@ -190,10 +190,10 @@ function createZip(files) {
 }
 
 /** Pure function, also unit-testable in Node without a DOM. */
-export function buildBookingReportWorkbook({ rows, filters, rooms = [], requesters = [], exportedAt = new Date().toISOString() }) {
-  const roomName = rooms.find((room) => room.id === filters.room)?.name || (filters.room ? String(filters.room) : 'All rooms');
-  const requesterName = requesters.find((item) => item.id === filters.requester)?.name || (filters.requester ? String(filters.requester) : 'All users');
-  const worksheets = [detailsXml(rows, filters, roomName, requesterName, displayTimestamp(exportedAt))];
+export function buildBookingReportWorkbook({ rows, filters, rooms = [], requesters = [], exportedAt = new Date().toISOString(), translate: tr = value => value }) {
+  const roomName = rooms.find((room) => room.id === filters.room)?.name || (filters.room ? String(filters.room) : tr('All rooms'));
+  const requesterName = requesters.find((item) => item.id === filters.requester)?.name || (filters.requester ? String(filters.requester) : tr('All users'));
+  const worksheets = [detailsXml(rows, filters, roomName, requesterName, displayTimestamp(exportedAt), tr)];
   const worksheetParts = worksheets.map((_, index) => `/xl/worksheets/sheet${index + 1}.xml`);
   const files = {
     '[Content_Types].xml': XML_DECL + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -204,7 +204,7 @@ export function buildBookingReportWorkbook({ rows, filters, rooms = [], requeste
       + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels': XML_DECL + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
     'xl/workbook.xml': XML_DECL + `<workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>`
-      + REPORT_SHEET_NAMES.map((name, index) => `<sheet name="${xml(name)}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join('')
+      + REPORT_SHEET_NAMES.map((name, index) => `<sheet name="${xml(tr(name))}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join('')
       + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
     'xl/_rels/workbook.xml.rels': XML_DECL + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
       + worksheets.map((_, index) => `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`).join('')

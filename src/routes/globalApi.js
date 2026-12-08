@@ -1,3 +1,4 @@
+import { getLanguage, rememberApiMessage } from '../i18n/language';
 import { AUTH_STORAGE_KEYS } from '../constants/ui.js';
 import { RUNTIME_NETWORK } from '../config/network.js';
 
@@ -13,11 +14,14 @@ export const authStorage = {
 
 export async function request(path, options = {}) {
   const headers = new Headers(options.headers || {});
+  if (!headers.has('Accept-Language')) headers.set('Accept-Language', getLanguage());
   if (options.body !== undefined && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   const token = authStorage.getToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  let response;
+  try { response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers }); }
+  catch (error) { if (error?.name === 'AbortError') throw error; throw new Error('Unable to connect to the server.', { cause: error }); }
   if (response.status === 401) {
     authStorage.clear();
     window.dispatchEvent(new CustomEvent('meeting-room:unauthorized'));
@@ -26,8 +30,13 @@ export async function request(path, options = {}) {
   if (!response.ok) {
     let payload = null;
     try { payload = await response.json(); } catch { /* no json body */ }
-    const detailText = Array.isArray(payload?.details) && payload.details.length ? `: ${payload.details.join('; ')}` : '';
-    const error = new Error(`${payload?.message || `Request failed (${response.status})`}${detailText}`);
+    const joinMessage = (message, details) => `${message}${Array.isArray(details) && details.length ? `: ${details.join('; ')}` : ''}`;
+    const fallback = `Request failed (${response.status})`;
+    const canonical = joinMessage(payload?.messageEn || payload?.message || fallback, payload?.detailsEn || payload?.details);
+    if (typeof payload?.messageVi === 'string') {
+      rememberApiMessage(canonical, joinMessage(payload.messageVi, payload.detailsVi || payload.details));
+    }
+    const error = new Error(canonical);
     error.status = response.status;
     error.code = payload?.code || 'HTTP_ERROR';
     error.details = payload?.details || [];

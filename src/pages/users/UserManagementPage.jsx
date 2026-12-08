@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../../i18n/language';
 import { USER_ROLES } from './userConfig.js';
 import { PASSWORD_RESET_TEXT } from '../../constants/users.js';
 import { useMemo, useState } from 'react';
@@ -21,6 +22,7 @@ import EditUserDialog from './EditUserDialog';
 import ResetPasswordDialog from './ResetPasswordDialog';
 
 export default function UserManagementPage() {
+  useLanguage();
   const { user: sessionUser, isAdmin } = useAuth();
   const { users, addUser, updateUser, deleteUser, toggleUser, resetUserPassword } = useAppData();
   const [sourceTab, setSourceTab] = useState('SYSTEM');
@@ -49,32 +51,32 @@ export default function UserManagementPage() {
         VIEWER: { color: '#536A80', bgcolor: '#F2F5F7' },
         USER: { color: '#315E9B', bgcolor: '#EEF4FF' }
       }[r.role] || { color: '#315E9B', bgcolor: '#EEF4FF' };
-      return <Chip label={r.role} size="small" sx={{ height: 23, fontSize: '.65rem', fontWeight: 750, ...tone }} />;
+      return <Chip label={t(r.role)} size="small" sx={{ height: 23, fontSize: '.65rem', fontWeight: 750, ...tone }} />;
     } },
-    { key: 'active', label: 'Status', render: (r) => <Chip label={r.active ? 'Active' : 'Disabled'} size="small" sx={{ height: 23, fontSize: '.65rem', fontWeight: 750, color: r.active ? '#107D4F' : '#61758B', bgcolor: r.active ? '#EAF8F2' : '#F3F6F8' }} /> },
+    { key: 'active', label: 'Status', render: (r) => <Chip label={t(r.active ? 'Active' : 'Disabled')} size="small" sx={{ height: 23, fontSize: '.65rem', fontWeight: 750, color: r.active ? '#107D4F' : '#61758B', bgcolor: r.active ? '#EAF8F2' : '#F3F6F8' }} /> },
     {
       key: 'actions', label: 'Actions', align: 'right', sortable: false,
       render: (r) => <Stack direction="row" justifyContent="flex-end">
-        <Tooltip title="Edit"><IconButton size="small" onClick={() => setEditTarget(r)}><EditOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>
-        {sourceTab === 'SYSTEM' && <Tooltip title={PASSWORD_RESET_TEXT.action}><IconButton size="small" onClick={() => setResetTarget(r)}><LockResetOutlined sx={{ fontSize: 18 }} /></IconButton></Tooltip>}
-        <Tooltip title={isSelf(r) ? 'Cannot disable your own account' : (r.active ? 'Disable' : 'Enable')}><span><IconButton disabled={isSelf(r)} size="small" color={r.active ? 'warning' : 'success'} onClick={async () => { await toggleUser(r.id); }}>{r.active ? <ToggleOnOutlined sx={{ fontSize: 19 }} /> : <ToggleOffOutlined sx={{ fontSize: 19 }} />}</IconButton></span></Tooltip>
-        <Tooltip title={isSelf(r) ? 'Cannot delete your own account' : 'Delete'}><span><IconButton disabled={isSelf(r)} size="small" color="error" onClick={() => setDeleteTarget(r)}><DeleteOutlineOutlined sx={{ fontSize: 17 }} /></IconButton></span></Tooltip>
+        <Tooltip title={t("Edit")}><IconButton size="small" onClick={() => setEditTarget(r)}><EditOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>
+        {t(sourceTab === 'SYSTEM' && <Tooltip title={t(PASSWORD_RESET_TEXT.action)}><IconButton size="small" onClick={() => setResetTarget(r)}><LockResetOutlined sx={{ fontSize: 18 }} /></IconButton></Tooltip>)}
+        <Tooltip title={t(isSelf(r) ? 'Cannot disable your own account' : (r.active ? 'Disable' : 'Enable'))}><span><IconButton disabled={isSelf(r)} size="small" color={r.active ? 'warning' : 'success'} onClick={async () => { await toggleUser(r.id); }}>{r.active ? <ToggleOnOutlined sx={{ fontSize: 19 }} /> : <ToggleOffOutlined sx={{ fontSize: 19 }} />}</IconButton></span></Tooltip>
+        <Tooltip title={t(isSelf(r) ? 'Cannot delete your own account' : 'Delete')}><span><IconButton disabled={isSelf(r)} size="small" color="error" onClick={() => setDeleteTarget(r)}><DeleteOutlineOutlined sx={{ fontSize: 17 }} /></IconButton></span></Tooltip>
       </Stack>
     }
   ];
 
   return <Box sx={{ p: .55 }}>
     <PageHeader
-      title="User Management"
-      subtitle="System accounts created by Admin and Domain accounts created automatically after the first successful AD login"
-      actions={sourceTab === 'SYSTEM' ? <Button size="small" variant="contained" startIcon={<PersonAddAltOutlined />} onClick={() => setAddOpen(true)}>Add System User</Button> : null}
+      title={t("User Management")}
+      subtitle={t("System accounts created by Admin and Domain accounts created automatically after the first successful AD login")}
+      actions={sourceTab === 'SYSTEM' ? <Button size="small" variant="contained" startIcon={<PersonAddAltOutlined />} onClick={() => setAddOpen(true)}>{t("Add System User")}</Button> : null}
     />
 
     <MainCard content={false}>
       <Box sx={{ px: 1.5, pt: 1.2, borderBottom: '1px solid #E5ECF3' }}>
         <Tabs value={sourceTab} onChange={(_, value) => setSourceTab(value)} sx={{ minHeight: 44 }}>
-          <Tab value="SYSTEM" icon={<BadgeOutlined sx={{ fontSize: 18 }} />} iconPosition="start" label={`System Accounts (${systemUsers.length})`} sx={{ minHeight: 44, textTransform: 'none', fontWeight: 750 }} />
-          <Tab value="DOMAIN" icon={<DomainVerificationOutlined sx={{ fontSize: 18 }} />} iconPosition="start" label={`Domain Accounts (${domainUsers.length})`} sx={{ minHeight: 44, textTransform: 'none', fontWeight: 750 }} />
+          <Tab value="SYSTEM" icon={<BadgeOutlined sx={{ fontSize: 18 }} />} iconPosition="start" label={t(`System Accounts (${systemUsers.length})`)} sx={{ minHeight: 44, textTransform: 'none', fontWeight: 750 }} />
+          <Tab value="DOMAIN" icon={<DomainVerificationOutlined sx={{ fontSize: 18 }} />} iconPosition="start" label={t(`Domain Accounts (${domainUsers.length})`)} sx={{ minHeight: 44, textTransform: 'none', fontWeight: 750 }} />
         </Tabs>
       </Box>
 
@@ -97,6 +99,6 @@ export default function UserManagementPage() {
     <AddUserDialog open={addOpen} onClose={() => setAddOpen(false)} onSave={addUser} />
     <EditUserDialog open={Boolean(editTarget)} user={editTarget} onClose={() => setEditTarget(null)} onSave={updateUser} />
     <ResetPasswordDialog open={Boolean(resetTarget)} user={resetTarget} isSelf={resetTarget?.id === sessionUser?.id} onClose={() => setResetTarget(null)} onReset={resetUserPassword} />
-    <ConfirmDialog open={Boolean(deleteTarget)} title="Delete User" message={deleteTarget ? `Delete ${deleteTarget.name}?` : ''} confirmText="Delete" onClose={() => setDeleteTarget(null)} onConfirm={async () => { if (await deleteUser(deleteTarget.id)) setDeleteTarget(null); }} />
+    <ConfirmDialog open={Boolean(deleteTarget)} title={t("Delete User")} message={t(deleteTarget ? `Delete ${deleteTarget.name}?` : '')} confirmText={t("Delete")} onClose={() => setDeleteTarget(null)} onConfirm={async () => { if (await deleteUser(deleteTarget.id)) setDeleteTarget(null); }} />
   </Box>;
 }

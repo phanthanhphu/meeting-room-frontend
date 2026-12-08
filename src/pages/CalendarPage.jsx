@@ -1,9 +1,11 @@
+import { t, useLanguage, systemNote } from '../i18n/language';
 import { HOUR_HEIGHT, START_HOUR, END_HOUR, BOTTOM_GUTTER, TIMELINE_HEIGHT, HOURS, CALENDAR_DAYS, SNAP_MINUTES } from '../constants/calendar.js';
 import { CALENDAR_STATUS_COLORS as statusStyle, BOOKING_STATUS, BOOKING_STATUS_GROUPS } from '../constants/statuses.js';
 import { BOOKING_DEFAULTS, BOOKING_LIMITS } from '../constants/booking.js';
 import { roomAccent, roomTint, ROOM_TITLE_COLOR, ROOM_META_COLOR } from '../constants/roomColors.js';
 import { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
+import 'dayjs/locale/vi';
 import { useLocation } from 'react-router-dom';
 import {
   Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem,
@@ -41,6 +43,7 @@ const mondayOf = (date) => date.subtract((date.day() + 6) % 7, 'day').startOf('d
 
 // Tooltip is rendered in a Popper portal so short events never clip booking details.
 function BookingHoverDetails({ booking }) {
+  useLanguage();
   const details = [
     ['Room', booking.room],
     ['Date', formatDate(booking.date)],
@@ -58,19 +61,18 @@ function BookingHoverDetails({ booking }) {
     </Typography>
     <Stack spacing={.55}>
       {details.map(([label, value]) => <Stack key={label} direction="row" spacing={1.5} justifyContent="space-between" alignItems="flex-start">
-        <Typography sx={{ flexShrink: 0, fontSize: '.7rem', color: '#71849A' }}>{label}</Typography>
+        <Typography sx={{ flexShrink: 0, fontSize: '.7rem', color: '#71849A' }}>{t(label)}</Typography>
         <Typography sx={{ fontSize: '.7rem', fontWeight: 700, color: '#314A65', textAlign: 'right', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
           {value ?? '-'}
         </Typography>
       </Stack>)}
     </Stack>
-    <Typography sx={{ mt: .85, pt: .75, borderTop: '1px solid #E8EEF5', fontSize: '.64rem', color: '#71849A' }}>
-      Click to view details and actions
-    </Typography>
+    <Typography sx={{ mt: .85, pt: .75, borderTop: '1px solid #E8EEF5', fontSize: '.64rem', color: '#71849A' }}>{t("Click to view details and actions")}</Typography>
   </Box>;
 }
 
 export default function CalendarPage() {
+  const language = useLanguage();
   const { user, isAdmin, canViewAllBookings, canManageBookings, canCreateBooking, isReadOnly } = useAuth();
   const { search } = useLocation();
   const navigation = useMemo(() => {
@@ -150,35 +152,34 @@ export default function CalendarPage() {
       <Stack direction="row" alignItems="center" gap={1.35}>
         <Box sx={{ width: 43, height: 43, bgcolor: '#2D6DCE', display: 'grid', placeItems: 'center', borderRadius: 1.5, color: 'white', boxShadow: '0 5px 13px rgba(45,109,206,.21)', flexShrink: 0 }}><CalendarMonthOutlined sx={{ fontSize: 24 }} /></Box>
         <Box sx={{ minWidth: 0 }}>
-          <Typography component="h1" sx={{ fontSize: { xs: '1.45rem', md: '1.7rem' }, fontWeight: 850, letterSpacing: '-.7px', color: '#13284A', lineHeight: 1.2 }}>Booking Calendar</Typography>
-          <Typography sx={{ fontSize: '.79rem', fontWeight: 500, color: '#6C7F98', mt: .4 }}>{canViewAllBookings ? 'Global calendar: approved and pending requests' : 'Weekly meeting room schedule'}</Typography>
+          <Typography component="h1" sx={{ fontSize: { xs: '1.45rem', md: '1.7rem' }, fontWeight: 850, letterSpacing: '-.7px', color: '#13284A', lineHeight: 1.2 }}>{t("Booking Calendar")}</Typography>
+          <Typography sx={{ fontSize: '.79rem', fontWeight: 500, color: '#6C7F98', mt: .4 }}>{t(canViewAllBookings ? 'Global calendar: approved and pending requests' : 'Weekly meeting room schedule')}</Typography>
         </Box>
       </Stack>
-      {canCreateBooking && <Button size="medium" variant="contained" startIcon={<AddOutlined />} onClick={() => { const slot = nextBookingSlot(); setCreateState({ ...slot, room: '' }); }} sx={{ alignSelf: { xs: 'flex-start', sm: 'auto' }, px: 2, minHeight: 39, fontSize: '.82rem', fontWeight: 800, textTransform: 'none', borderRadius: 1.25, bgcolor: '#2C6BCB', boxShadow: '0 4px 12px rgba(44,107,203,.18)', '&:hover': { bgcolor: '#235EBC' } }}>New Booking</Button>}
+      {canCreateBooking && <Button size="medium" variant="contained" startIcon={<AddOutlined />} onClick={() => { const slot = nextBookingSlot(); setCreateState({ ...slot, room: '' }); }} sx={{ alignSelf: { xs: 'flex-start', sm: 'auto' }, px: 2, minHeight: 39, fontSize: '.82rem', fontWeight: 800, textTransform: 'none', borderRadius: 1.25, bgcolor: '#2C6BCB', boxShadow: '0 4px 12px rgba(44,107,203,.18)', '&:hover': { bgcolor: '#235EBC' } }}>{t("New Booking")}</Button>}
     </Stack>
-    {focusedBooking && <Alert severity="success" sx={{ mb: 1.3 }}>
-      Booking request saved: {focusedBooking.title} · {formatDate(focusedBooking.date)} · {focusedBooking.time}. Status: {focusedBooking.status === BOOKING_STATUS.PENDING ? 'Pending Admin approval' : focusedBooking.status}.
+    {focusedBooking && <Alert severity="success" sx={{ mb: 1.3 }}>{t("Booking request saved: ")}{focusedBooking.title} · {formatDate(focusedBooking.date)} · {focusedBooking.time}{t(". Status: ")}{t(focusedBooking.status === BOOKING_STATUS.PENDING ? 'Pending Admin approval' : focusedBooking.status)}.
     </Alert>}
     <MainCard content={false} sx={{ borderRadius: 1.5, boxShadow: '0 8px 25px rgba(23,59,99,.045)', borderColor: '#E0EAF5' }}>
       <FilterToolbar sx={{ px: { xs: 1.3, sm: 1.8 }, py: 1.45, borderBottom: '1px solid #E1EAF4', bgcolor: '#FFFFFF' }}
         actions={<>
-          <Tooltip title="Previous week"><IconButton size="small" aria-label="Previous week" onClick={() => setWeekStart((value) => value.subtract(7, 'day'))}><ChevronLeft /></IconButton></Tooltip>
-          <Tooltip title="Next week"><IconButton size="small" aria-label="Next week" onClick={() => setWeekStart((value) => value.add(7, 'day'))}><ChevronRight /></IconButton></Tooltip>
-          <Button size="small" variant="outlined" startIcon={<TodayOutlined />} onClick={() => setWeekStart(mondayOf(dayjs()))} sx={{ fontWeight: 750, borderRadius: 1.25, textTransform: 'none', borderColor: '#A9C4EC', color: '#2165BF' }}>Today</Button>
-          <Typography aria-live="polite" sx={{ ml: .6, fontSize: '.78rem', fontWeight: 800, color: '#1D355A', whiteSpace: 'nowrap' }}>{days[0].format('DD MMM')} – {days[5].format('DD MMM YYYY')}</Typography>
+          <Tooltip title={t("Previous week")}><IconButton size="small" aria-label={t("Previous week")} onClick={() => setWeekStart((value) => value.subtract(7, 'day'))}><ChevronLeft /></IconButton></Tooltip>
+          <Tooltip title={t("Next week")}><IconButton size="small" aria-label={t("Next week")} onClick={() => setWeekStart((value) => value.add(7, 'day'))}><ChevronRight /></IconButton></Tooltip>
+          <Button size="small" variant="outlined" startIcon={<TodayOutlined />} onClick={() => setWeekStart(mondayOf(dayjs()))} sx={{ fontWeight: 750, borderRadius: 1.25, textTransform: 'none', borderColor: '#A9C4EC', color: '#2165BF' }}>{t("Today")}</Button>
+          <Typography aria-live="polite" sx={{ ml: .6, fontSize: '.78rem', fontWeight: 800, color: '#1D355A', whiteSpace: 'nowrap' }}>{days[0].locale(language).format(language === 'vi' ? 'DD/MM' : 'DD MMM')} – {days[5].locale(language).format(language === 'vi' ? 'DD/MM/YYYY' : 'DD MMM YYYY')}</Typography>
         </>}>
-        <TextField select size="small" label="Room" value={rooms.some((room) => room.id === roomFilter) ? roomFilter : ''} onChange={(e) => setRoomFilter(e.target.value)} sx={{ minWidth: 190, '& .MuiOutlinedInput-root': { height: 38, borderRadius: 1.25 } }}>
-          <MenuItem value="">All rooms</MenuItem>{rooms.map((room) => <MenuItem key={room.id} value={room.id}>{room.name}</MenuItem>)}
+        <TextField select size="small" label={t("Room")} value={rooms.some((room) => room.id === roomFilter) ? roomFilter : ''} onChange={(e) => setRoomFilter(e.target.value)} sx={{ minWidth: 190, '& .MuiOutlinedInput-root': { height: 38, borderRadius: 1.25 } }}>
+          <MenuItem value="">{t("All rooms")}</MenuItem>{rooms.map((room) => <MenuItem key={room.id} value={room.id}>{room.name}</MenuItem>)}
         </TextField>
         {/* Compact status selector replaces the five non-interactive colored legend pills. */}
         <TextField
-          select size="small" label="Status" aria-label="Filter booking status"
+          select size="small" label={t("Status")} aria-label={t("Filter booking status")}
           value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}
           sx={{ minWidth: 140, '& .MuiOutlinedInput-root': { height: 38 } }}
         >
-          <MenuItem value="">All statuses</MenuItem>
+          <MenuItem value="">{t("All statuses")}</MenuItem>
           {[BOOKING_STATUS.APPROVED, BOOKING_STATUS.PENDING, BOOKING_STATUS.COMPLETED].map((status) =>
-            <MenuItem key={status} value={status}>{status.charAt(0) + status.slice(1).toLowerCase()}</MenuItem>
+            <MenuItem key={status} value={status}>{t(status.charAt(0) + status.slice(1).toLowerCase())}</MenuItem>
           )}
         </TextField>
       </FilterToolbar>
@@ -188,7 +189,7 @@ export default function CalendarPage() {
         <Box sx={{ display: 'grid', gridTemplateColumns: '72px repeat(6, minmax(175px,1fr))', minWidth: 1170, bgcolor: '#fff' }}>
           <Box sx={{ minHeight: 61, borderRight: '1px solid #E1E8F0', borderBottom: '1px solid #E1E8F0', bgcolor: '#F8FAFF' }} />
           {days.map((date, dayIndex) => <Box key={date.format('YYYY-MM-DD')} sx={{ minHeight: 61, py: 1.0, textAlign: 'center', borderRight: dayIndex === days.length - 1 ? 'none' : '1px solid #E1E8F0', borderBottom: '1px solid #E1E8F0', bgcolor: date.isSame(dayjs(), 'day') ? '#EFF6FF' : '#F8FAFF' }}>
-            <Typography sx={{ fontSize: '.7rem', color: '#637B9A', fontWeight: 750 }}>{date.format('ddd')}</Typography>
+            <Typography sx={{ fontSize: '.7rem', color: '#637B9A', fontWeight: 750 }}>{t(date.format('ddd'))}</Typography>
             <Typography sx={{ mt: .15, fontSize: '1.01rem', color: '#173B63', fontWeight: 850 }}>{date.format('DD')}</Typography>
           </Box>)}
 
@@ -248,7 +249,7 @@ export default function CalendarPage() {
                 >
                   <Box
                     onClick={(event) => { event.stopPropagation(); setViewTarget(row); }}
-                    role="button" tabIndex={0} aria-label={`View ${row.title}, ${row.room}, ${start} to ${end}, ${row.status}`}
+                    role="button" tabIndex={0} aria-label={t(`View ${row.title}, ${row.room}, ${start} to ${end}, ${t(row.status)}`)}
                     onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); setViewTarget(row); } }}
                     sx={{
                       position: 'absolute',
@@ -269,7 +270,7 @@ export default function CalendarPage() {
                   >
                     <Stack direction="row" alignItems="center" justifyContent="space-between" gap={.35} sx={{ minWidth: 0 }}>
                       <Typography title={row.title} sx={{ minWidth: 0, fontSize: '.745rem', fontWeight: 850, lineHeight: 1.19, color: '#142C49', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.title}</Typography>
-                      <Typography component="span" title={row.status} sx={{ fontSize: '.58rem', lineHeight: 1.15, fontWeight: 800, color: style.text, whiteSpace: 'nowrap', flexShrink: 0 }}>{row.status.charAt(0) + row.status.slice(1).toLowerCase()}</Typography>
+                      <Typography component="span" title={t(row.status)} sx={{ fontSize: '.58rem', lineHeight: 1.15, fontWeight: 800, color: style.text, whiteSpace: 'nowrap', flexShrink: 0 }}>{t(row.status.charAt(0) + row.status.slice(1).toLowerCase())}</Typography>
                     </Stack>
                     {height >= 32 && <Stack direction="row" alignItems="center" spacing={.25} sx={{ mt: .3, minWidth: 0 }}>
                       {height >= 55 && <AccessTimeRounded aria-hidden="true" sx={{ fontSize: 11, flexShrink: 0, color: '#5D7290' }} />}
@@ -292,7 +293,7 @@ export default function CalendarPage() {
       </Box>
     </MainCard>
 
-    <BookingTimeNotice message={bookingTimeNotice} onClose={() => setBookingTimeNotice('')} />
+    <BookingTimeNotice message={t(bookingTimeNotice)} onClose={() => setBookingTimeNotice('')} />
     <BookingDialog open={Boolean(createState)}
       onClose={() => setCreateState(null)}
       onSave={async (form) => { if (await addBooking(form)) setCreateState(null); }}
@@ -317,17 +318,17 @@ export default function CalendarPage() {
         }
       }}
     >
-      <DialogTitle sx={{ fontSize: '.95rem', fontWeight: 800 }}>Booking Details & Actions</DialogTitle>
+      <DialogTitle sx={{ fontSize: '.95rem', fontWeight: 800 }}>{t("Booking Details & Actions")}</DialogTitle>
       <DialogContent dividers>{viewTarget && <Stack spacing={.8}>
-        {(!canManageBookings && (!isOwner(viewTarget) || isReadOnly)) && <Alert severity="info" sx={{ py: .15, fontSize: '.7rem' }}>{isReadOnly ? 'This account is read-only.' : 'This meeting belongs to another user. It is view-only.'}</Alert>}
-        {[
+        {(!canManageBookings && (!isOwner(viewTarget) || isReadOnly)) && <Alert severity="info" sx={{ py: .15, fontSize: '.7rem' }}>{t(isReadOnly ? 'This account is read-only.' : 'This meeting belongs to another user. It is view-only.')}</Alert>}
+        {t([
           ['Meeting', viewTarget.title], ['Booked By', viewTarget.user], ['Department', viewTarget.department],
           ['Room', viewTarget.room], ['Date', formatDate(viewTarget.date)], ['Time', viewTarget.time], ['People', viewTarget.participants]
-        ].map(([label, value]) => <Stack key={label} direction="row" justifyContent="space-between" spacing={2}><Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>{label}</Typography><Typography sx={{ fontSize: '.72rem', color: '#314A65', fontWeight: 700, textAlign: 'right' }}>{value}</Typography></Stack>)}
-        <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>Status</Typography><StatusChip value={viewTarget.status} /></Stack>
-        {viewTarget.status === BOOKING_STATUS.APPROVED && <Alert severity="info" sx={{ py: .15, fontSize: '.7rem' }}>Approved bookings cannot be edited. Only Admin or Room Manager can cancel them.</Alert>}
+        ].map(([label, value]) => <Stack key={label} direction="row" justifyContent="space-between" spacing={2}><Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>{t(label)}</Typography><Typography sx={{ fontSize: '.72rem', color: '#314A65', fontWeight: 700, textAlign: 'right' }}>{value}</Typography></Stack>))}
+        <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>{t("Status")}</Typography><StatusChip value={viewTarget.status} /></Stack>
+        {viewTarget.status === BOOKING_STATUS.APPROVED && <Alert severity="info" sx={{ py: .15, fontSize: '.7rem' }}>{t("Approved bookings cannot be edited. Only Admin or Room Manager can cancel them.")}</Alert>}
         {(isOwner(viewTarget) || canManageBookings) && <BookingHistory bookingId={viewTarget.id} />}
-        {viewTarget.rejectReason && <Stack direction="row" justifyContent="space-between" spacing={2}><Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>{viewTarget.status === BOOKING_STATUS.CANCELLED ? 'Cancellation reason' : 'Reject reason'}</Typography><Typography sx={{ fontSize: '.72rem', color: '#B42318', fontWeight: 700, textAlign: 'right' }}>{viewTarget.rejectReason}</Typography></Stack>}
+        {viewTarget.rejectReason && <Stack direction="row" justifyContent="space-between" spacing={2}><Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>{t(viewTarget.status === BOOKING_STATUS.CANCELLED ? 'Cancellation reason' : 'Reject reason')}</Typography><Typography sx={{ fontSize: '.72rem', color: '#B42318', fontWeight: 700, textAlign: 'right' }}>{systemNote(viewTarget.rejectReason)}</Typography></Stack>}
       </Stack>}</DialogContent>
       <DialogActions sx={{
         display: 'flex',
@@ -342,22 +343,22 @@ export default function CalendarPage() {
         '&::-webkit-scrollbar': { height: 6 },
         '&::-webkit-scrollbar-thumb': { backgroundColor: 'rgba(120, 139, 163, 0.35)', borderRadius: 999 }
       }}>
-        <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} onClick={() => setViewTarget(null)}>Close</Button>
-        {viewTarget && canEdit(viewTarget) && BOOKING_STATUS_GROUPS.EDITABLE.includes(viewTarget.status) && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<EditOutlined />} variant="outlined" onClick={() => showEdit(viewTarget)}>Edit</Button>}
-        {viewTarget && canCancel(viewTarget) && BOOKING_STATUS_GROUPS.CANCELLABLE.includes(viewTarget.status) && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<CancelOutlined />} color="warning" variant="outlined" onClick={() => showCancel(viewTarget)}>Cancel</Button>}
-        {viewTarget && canDelete(viewTarget) && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<DeleteOutlineOutlined />} color="error" variant="outlined" onClick={() => { setDeleteTarget(viewTarget); setViewTarget(null); }}>Delete</Button>}
-        {canManageBookings && viewTarget?.status === BOOKING_STATUS.PENDING && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<CloseOutlined />} color="error" variant="outlined" onClick={() => showReject(viewTarget)}>Reject</Button>}
-        {canManageBookings && viewTarget?.status === BOOKING_STATUS.PENDING && canApproveBooking(viewTarget, { isAdmin }) && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<CheckOutlined />} color="success" variant="contained" onClick={async () => { if (await approveBooking(viewTarget.id)) setViewTarget(null); }}>Approve</Button>}
+        <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} onClick={() => setViewTarget(null)}>{t("Close")}</Button>
+        {viewTarget && canEdit(viewTarget) && BOOKING_STATUS_GROUPS.EDITABLE.includes(viewTarget.status) && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<EditOutlined />} variant="outlined" onClick={() => showEdit(viewTarget)}>{t("Edit")}</Button>}
+        {viewTarget && canCancel(viewTarget) && BOOKING_STATUS_GROUPS.CANCELLABLE.includes(viewTarget.status) && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<CancelOutlined />} color="warning" variant="outlined" onClick={() => showCancel(viewTarget)}>{t("Cancel")}</Button>}
+        {viewTarget && canDelete(viewTarget) && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<DeleteOutlineOutlined />} color="error" variant="outlined" onClick={() => { setDeleteTarget(viewTarget); setViewTarget(null); }}>{t("Delete")}</Button>}
+        {canManageBookings && viewTarget?.status === BOOKING_STATUS.PENDING && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<CloseOutlined />} color="error" variant="outlined" onClick={() => showReject(viewTarget)}>{t("Reject")}</Button>}
+        {canManageBookings && viewTarget?.status === BOOKING_STATUS.PENDING && canApproveBooking(viewTarget, { isAdmin }) && <Button sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} startIcon={<CheckOutlined />} color="success" variant="contained" onClick={async () => { if (await approveBooking(viewTarget.id)) setViewTarget(null); }}>{t("Approve")}</Button>}
       </DialogActions>
     </Dialog>
 
     <Dialog open={Boolean(rejectTarget)} onClose={() => setRejectTarget(null)} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ fontSize: '.95rem', fontWeight: 800 }}>Reject Booking</DialogTitle>
-      <DialogContent><Typography sx={{ mb: 1, fontSize: '.72rem', color: '#61758B' }}>{rejectTarget ? `${rejectTarget.id} - ${rejectTarget.title}` : ''}</Typography><TextField autoFocus label="Reject reason" multiline minRows={3} fullWidth value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} /></DialogContent>
-      <DialogActions><Button onClick={() => setRejectTarget(null)}>Cancel</Button><Button color="error" variant="contained" disabled={!rejectReason.trim()} onClick={async () => { if (await rejectBooking(rejectTarget.id, rejectReason)) { setRejectTarget(null); setRejectReason(''); } }}>Reject</Button></DialogActions>
+      <DialogTitle sx={{ fontSize: '.95rem', fontWeight: 800 }}>{t("Reject Booking")}</DialogTitle>
+      <DialogContent><Typography sx={{ mb: 1, fontSize: '.72rem', color: '#61758B' }}>{rejectTarget ? `${rejectTarget.id} - ${rejectTarget.title}` : ''}</Typography><TextField autoFocus label={t("Reject reason")} multiline minRows={3} fullWidth value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} /></DialogContent>
+      <DialogActions><Button onClick={() => setRejectTarget(null)}>{t("Cancel")}</Button><Button color="error" variant="contained" disabled={!rejectReason.trim()} onClick={async () => { if (await rejectBooking(rejectTarget.id, rejectReason)) { setRejectTarget(null); setRejectReason(''); } }}>{t("Reject")}</Button></DialogActions>
     </Dialog>
 
-    <ConfirmDialog open={Boolean(cancelTarget)} title="Cancel Booking" message={cancelTarget ? `Cancel ${cancelTarget.id} - ${cancelTarget.title}?` : ''} confirmText="Cancel Booking" confirmColor="warning" onClose={() => setCancelTarget(null)} onConfirm={async () => { if (await cancelBooking(cancelTarget.id)) setCancelTarget(null); }} />
-    <ConfirmDialog open={Boolean(deleteTarget)} title="Delete Booking" message={deleteTarget ? `Permanently delete “${deleteTarget.title}” (${deleteTarget.status}) on ${formatDate(deleteTarget.date)}? The booking and its history will be removed. This cannot be undone. No email will be sent.` : ''} confirmText="Delete" onClose={() => setDeleteTarget(null)} onConfirm={async () => { if (await deleteBooking(deleteTarget.id)) setDeleteTarget(null); }} />
+    <ConfirmDialog open={Boolean(cancelTarget)} title={t("Cancel Booking")} message={t(cancelTarget ? `Cancel ${cancelTarget.id} - ${cancelTarget.title}?` : '')} confirmText={t("Cancel Booking")} confirmColor="warning" onClose={() => setCancelTarget(null)} onConfirm={async () => { if (await cancelBooking(cancelTarget.id)) setCancelTarget(null); }} />
+    <ConfirmDialog open={Boolean(deleteTarget)} title={t("Delete Booking")} message={t(deleteTarget ? `Permanently delete “${deleteTarget.title}” (${t(deleteTarget.status)}) on ${formatDate(deleteTarget.date)}? The booking and its history will be removed. This cannot be undone. No email will be sent.` : '')} confirmText={t("Delete")} onClose={() => setDeleteTarget(null)} onConfirm={async () => { if (await deleteBooking(deleteTarget.id)) setDeleteTarget(null); }} />
   </Box>;
 }

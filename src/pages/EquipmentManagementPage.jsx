@@ -1,3 +1,4 @@
+import { t, useLanguage, equipmentLabel } from '../i18n/language';
 import { EQUIPMENT_FORM_DEFAULTS as blank, EQUIPMENT_STATUS_COLORS as statusColors, EQUIPMENT_CODE_SETTINGS } from '../constants/equipment.js';
 import { EQUIPMENT_STATUS, EQUIPMENT_FILTER_STATUS_OPTIONS } from '../constants/statuses.js';
 import { TABLE_PAGE_SIZES } from '../constants/ui.js';
@@ -29,6 +30,7 @@ const stats = [
 const surface = { border: '1px solid #E5EBF3', borderRadius: 1.5, boxShadow: '0 8px 26px rgba(34,54,82,.035)' };
 
 export default function EquipmentManagementPage() {
+  useLanguage();
   const { canManageRooms } = useAuth();
   const { equipment, rooms, addEquipment, updateEquipment, deleteEquipment } = useAppData();
   const [editingId, setEditingId] = useState(null);
@@ -59,18 +61,16 @@ export default function EquipmentManagementPage() {
     } finally { setSaving(false); }
   };
   return <Box sx={{ p: { xs: .7, md: 1.2 } }}>
-    <PageHeader title="Equipment Catalog"
-      subtitle="Manage equipment in one catalog and assign it to meeting rooms."
-      actions={canManageRooms && <Button startIcon={<AddRounded />} onClick={startCreate} variant="contained">Add equipment</Button>} />
+    <PageHeader title={t("Equipment Catalog")}
+      subtitle={t("Manage equipment in one catalog and assign it to meeting rooms.")}
+      actions={canManageRooms && <Button startIcon={<AddRounded />} onClick={startCreate} variant="contained">{t("Add equipment")}</Button>} />
     <Grid container spacing={1.4} sx={{ mb: 2 }}>
-      {stats.map(([label, Icon, color, bg], index) => <Grid item xs={6} md={3} key={label}><Paper sx={{ ...surface, p: { xs: 1.4, md: 2 }, height: '100%' }}><Stack direction="row" spacing={1.2} alignItems="center"><Box sx={{ p: 1.1, borderRadius: 1.25, bgcolor: bg, display: 'grid', placeItems: 'center' }}><Icon sx={{ color, fontSize: 22 }} /></Box><Box><Typography sx={{ fontSize: { xs: '1.23rem', md: '1.5rem' }, color: '#16345E', fontWeight: 850 }}>{counts[index]}</Typography><Typography sx={{ fontSize: '.69rem', color: '#7A8CA5', fontWeight: 650 }}>{label}</Typography></Box></Stack></Paper></Grid>)}
+      {stats.map(([label, Icon, color, bg], index) => <Grid item xs={6} md={3} key={label}><Paper sx={{ ...surface, p: { xs: 1.4, md: 2 }, height: '100%' }}><Stack direction="row" spacing={1.2} alignItems="center"><Box sx={{ p: 1.1, borderRadius: 1.25, bgcolor: bg, display: 'grid', placeItems: 'center' }}><Icon sx={{ color, fontSize: 22 }} /></Box><Box><Typography sx={{ fontSize: { xs: '1.23rem', md: '1.5rem' }, color: '#16345E', fontWeight: 850 }}>{counts[index]}</Typography><Typography sx={{ fontSize: '.69rem', color: '#7A8CA5', fontWeight: 650 }}>{t(label)}</Typography></Box></Stack></Paper></Grid>)}
     </Grid>
     <Paper sx={{ ...surface, overflow: 'hidden' }}>
       <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #E7ECF4' }}>
-        <Typography sx={{ fontWeight: 850, fontSize: '.93rem', color: '#17345A' }}>Equipment list</Typography>
-        <Typography sx={{ fontSize: '.73rem', color: '#8394A8', mt: .3 }}>
-          Search and filter the catalog, sort columns, and choose how many rows to display per page.
-        </Typography>
+        <Typography sx={{ fontWeight: 850, fontSize: '.93rem', color: '#17345A' }}>{t("Equipment list")}</Typography>
+        <Typography sx={{ fontSize: '.73rem', color: '#8394A8', mt: .3 }}>{t("Search and filter the catalog, sort columns, and choose how many rows to display per page.")}</Typography>
       </Box>
       <DataTable
         rows={rows}
@@ -93,13 +93,13 @@ export default function EquipmentManagementPage() {
               <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: 1.25, bgcolor: '#EEF5FF', display: 'grid', placeItems: 'center' }}>
                 <EquipmentIcon item={item} size={20} />
               </Box>
-              <Typography sx={{ fontSize: '.76rem', fontWeight: 800, color: '#17345A' }}>{item.name}</Typography>
+              <Typography sx={{ fontSize: '.76rem', fontWeight: 800, color: '#17345A' }}>{equipmentLabel(item.name)}</Typography>
             </Stack>
           },
-          { key: 'categoryLabel', label: 'Category', render: (item) => <Typography sx={{ fontSize: '.74rem', color: '#556D87' }}>{item.categoryLabel}</Typography> },
+          { key: 'categoryLabel', label: 'Category', render: (item) => <Typography sx={{ fontSize: '.74rem', color: '#556D87' }}>{t(item.categoryLabel)}</Typography> },
           {
             key: 'description', label: 'Description',
-            render: (item) => <Tooltip title={item.description || 'No description'} arrow>
+            render: (item) => <Tooltip title={t(item.description || 'No description')} arrow>
               <Typography noWrap sx={{ maxWidth: 255, fontSize: '.73rem', color: '#64748B' }}>{item.description || '—'}</Typography>
             </Tooltip>
           },
@@ -110,7 +110,7 @@ export default function EquipmentManagementPage() {
           {
             key: 'status', label: 'Status',
             render: (item) => <Chip
-              label={item.status === EQUIPMENT_STATUS.ACTIVE ? 'Active' : item.status === EQUIPMENT_STATUS.INACTIVE ? 'Inactive' : 'Maintenance'}
+              label={t(item.status === EQUIPMENT_STATUS.ACTIVE ? 'Active' : item.status === EQUIPMENT_STATUS.INACTIVE ? 'Inactive' : 'Maintenance')}
               size="small" variant="outlined"
               sx={{ ...statusColors[item.status], height: 25, fontSize: '.68rem', fontWeight: 750 }}
             />
@@ -118,13 +118,13 @@ export default function EquipmentManagementPage() {
           ...(canManageRooms ? [{
             key: 'actions', label: 'Actions', align: 'right', sortable: false,
             render: (item) => <Stack direction="row" justifyContent="flex-end">
-              <Tooltip title="Edit equipment">
-                <IconButton size="small" aria-label={`Edit ${item.name}`} onClick={() => startEdit(item)}>
+              <Tooltip title={t("Edit equipment")}>
+                <IconButton size="small" aria-label={t(`Edit ${item.name}`)} onClick={() => startEdit(item)}>
                   <EditOutlined sx={{ fontSize: 19 }} />
                 </IconButton>
               </Tooltip>
-              <Tooltip title={item.assignedRooms ? 'Remove it from rooms before deleting' : 'Delete equipment'}>
-                <span><IconButton disabled={Boolean(item.assignedRooms)} color="error" size="small" aria-label={`Delete ${item.name}`} onClick={() => setDeleteTarget(item)}>
+              <Tooltip title={t(item.assignedRooms ? 'Remove it from rooms before deleting' : 'Delete equipment')}>
+                <span><IconButton disabled={Boolean(item.assignedRooms)} color="error" size="small" aria-label={t(`Delete ${item.name}`)} onClick={() => setDeleteTarget(item)}>
                   <DeleteOutlineOutlined sx={{ fontSize: 19 }} />
                 </IconButton></span>
               </Tooltip>
@@ -134,10 +134,10 @@ export default function EquipmentManagementPage() {
       />
     </Paper>
     <Dialog open={open} onClose={saving ? undefined : () => setOpen(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 1.5 } }}>
-      <DialogTitle sx={{ color: '#18365F', fontWeight: 800, pb: 1 }}>{editingId ? 'Edit equipment' : 'Add equipment'}<Typography sx={{ color: '#8293A7', fontSize: '.75rem', mt: .35 }}>This device type can be used by multiple meeting rooms.</Typography></DialogTitle>
-      <DialogContent dividers><Stack spacing={1.7} sx={{ pt: 1 }}><Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.4}><TextField label="Equipment name" required fullWidth value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} size="small" inputProps={{ maxLength: 120 }} /></Stack><TextField label="Equipment type" select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} fullWidth size="small">{EQUIPMENT_CATEGORIES.map((x) => <MenuItem key={x.value} value={x.value}><Stack direction="row" alignItems="center" gap={1}><EquipmentIcon item={{ category: x.value }} size={19} />{x.label}</Stack></MenuItem>)}</TextField><TextField label="Status" select fullWidth size="small" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}>{EQUIPMENT_FILTER_STATUS_OPTIONS.map((x) => <MenuItem key={x} value={x}>{x}</MenuItem>)}</TextField><TextField label="Description (optional)" size="small" multiline minRows={2} fullWidth value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} inputProps={{ maxLength: 500 }} />{editingId && Boolean(usage[editingId]) && form.status === EQUIPMENT_STATUS.INACTIVE && <Alert severity="warning">Remove this equipment from {usage[editingId]} assigned room(s) before marking it inactive.</Alert>}</Stack></DialogContent>
-      <DialogActions sx={{ p: 2 }}><Button disabled={saving} onClick={() => setOpen(false)}>Cancel</Button><Button variant="contained" disabled={saving || !form.code.trim() || !form.name.trim() || form.description.length > 500 || (editingId && usage[editingId] > 0 && form.status === EQUIPMENT_STATUS.INACTIVE)} onClick={save}>{saving ? 'Saving...' : editingId ? 'Save changes' : 'Create equipment'}</Button></DialogActions>
+      <DialogTitle sx={{ color: '#18365F', fontWeight: 800, pb: 1 }}>{t(editingId ? 'Edit equipment' : 'Add equipment')}<Typography sx={{ color: '#8293A7', fontSize: '.75rem', mt: .35 }}>{t("This device type can be used by multiple meeting rooms.")}</Typography></DialogTitle>
+      <DialogContent dividers><Stack spacing={1.7} sx={{ pt: 1 }}><Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.4}><TextField label={t("Equipment name")} required fullWidth value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} size="small" inputProps={{ maxLength: 120 }} /></Stack><TextField label={t("Equipment type")} select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} fullWidth size="small">{EQUIPMENT_CATEGORIES.map((x) => <MenuItem key={x.value} value={x.value}><Stack direction="row" alignItems="center" gap={1}><EquipmentIcon item={{ category: x.value }} size={19} />{t(x.label)}</Stack></MenuItem>)}</TextField><TextField label={t("Status")} select fullWidth size="small" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}>{EQUIPMENT_FILTER_STATUS_OPTIONS.map((x) => <MenuItem key={x} value={x}>{t(x)}</MenuItem>)}</TextField><TextField label={t("Description (optional)")} size="small" multiline minRows={2} fullWidth value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} inputProps={{ maxLength: 500 }} />{editingId && Boolean(usage[editingId]) && form.status === EQUIPMENT_STATUS.INACTIVE && <Alert severity="warning">{t("Remove this equipment from ")}{usage[editingId]}{t(" assigned room(s) before marking it inactive.")}</Alert>}</Stack></DialogContent>
+      <DialogActions sx={{ p: 2 }}><Button disabled={saving} onClick={() => setOpen(false)}>{t("Cancel")}</Button><Button variant="contained" disabled={saving || !form.code.trim() || !form.name.trim() || form.description.length > 500 || (editingId && usage[editingId] > 0 && form.status === EQUIPMENT_STATUS.INACTIVE)} onClick={save}>{t(saving ? 'Saving...' : editingId ? 'Save changes' : 'Create equipment')}</Button></DialogActions>
     </Dialog>
-    <ConfirmDialog open={Boolean(deleteTarget)} title="Delete equipment" message={deleteTarget ? `Delete “${deleteTarget.name}” from the catalog?` : ''} confirmText={busyDelete ? 'Deleting...' : 'Delete'} onClose={() => !busyDelete && setDeleteTarget(null)} onConfirm={async () => { if (busyDelete || !deleteTarget) return; setBusyDelete(true); try { if (await deleteEquipment(deleteTarget.id)) setDeleteTarget(null); } finally { setBusyDelete(false); } }} />
+    <ConfirmDialog open={Boolean(deleteTarget)} title={t("Delete equipment")} message={t(deleteTarget ? `Delete “${deleteTarget.name}” from the catalog?` : '')} confirmText={t(busyDelete ? 'Deleting...' : 'Delete')} onClose={() => !busyDelete && setDeleteTarget(null)} onConfirm={async () => { if (busyDelete || !deleteTarget) return; setBusyDelete(true); try { if (await deleteEquipment(deleteTarget.id)) setDeleteTarget(null); } finally { setBusyDelete(false); } }} />
   </Box>;
 }

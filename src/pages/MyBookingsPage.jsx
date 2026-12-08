@@ -1,3 +1,4 @@
+import { t, useLanguage, systemNote } from '../i18n/language';
 import { BOOKING_FILTER_OPTIONS } from '../constants/statuses.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -21,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { useAppData } from '../context/AppDataContext';
 
 export default function MyBookingsPage() {
+  useLanguage();
   const navigate = useNavigate();
   const { user, isAdmin, canCreateBooking, canManageBookings, isReadOnly } = useAuth();
   const { loading, bookings, rooms, updateBooking, cancelBooking, deleteBooking } = useAppData();
@@ -38,7 +40,7 @@ export default function MyBookingsPage() {
 
 
   return <Box sx={{ p: .55 }}>
-    <PageHeader title="My Bookings" subtitle={isReadOnly ? "Your booking history (read-only)" : "Complete list of your room booking requests"} actions={canCreateBooking ? <Button variant="contained" size="small" startIcon={<AddOutlined />} onClick={() => navigate('/rooms')}>New Booking</Button> : null} />
+    <PageHeader title={t("My Bookings")} subtitle={t(isReadOnly ? "Your booking history (read-only)" : "Complete list of your room booking requests")} actions={canCreateBooking ? <Button variant="contained" size="small" startIcon={<AddOutlined />} onClick={() => navigate('/rooms')}>{t("New Booking")}</Button> : null} />
     <MainCard content={false}>
       <DataTable
         loading={loading}
@@ -59,21 +61,21 @@ export default function MyBookingsPage() {
           { key: 'createdAt', label: 'Requested At', render: (row) => formatDateTime(row.createdAt) },
           { key: 'status', label: 'Status', render: (row) => <StatusChip value={row.status} /> },
           { key: 'actions', label: 'Actions', align: 'right', sortable: false, render: (row) => <Stack direction="row" justifyContent="flex-end" spacing={.1}>
-            <Tooltip title="View"><IconButton size="small" onClick={() => setViewTarget(row)}><VisibilityOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>
-            {!isReadOnly && canChangeBooking(row) && <Tooltip title="Edit"><IconButton size="small" onClick={() => setEditTarget(row)}><EditOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>}
-            {!isReadOnly && canCancelBooking(row, { isManager: canManageBookings, isOwner: true }) && <Tooltip title="Cancel"><IconButton size="small" color="warning" onClick={() => setCancelTarget(row)}><CancelOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>}
-            {isAdmin && <Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => setDeleteTarget(row)}><DeleteOutlineOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>}
+            <Tooltip title={t("View")}><IconButton size="small" onClick={() => setViewTarget(row)}><VisibilityOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>
+            {!isReadOnly && canChangeBooking(row) && <Tooltip title={t("Edit")}><IconButton size="small" onClick={() => setEditTarget(row)}><EditOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>}
+            {!isReadOnly && canCancelBooking(row, { isManager: canManageBookings, isOwner: true }) && <Tooltip title={t("Cancel")}><IconButton size="small" color="warning" onClick={() => setCancelTarget(row)}><CancelOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>}
+            {isAdmin && <Tooltip title={t("Delete")}><IconButton size="small" color="error" onClick={() => setDeleteTarget(row)}><DeleteOutlineOutlined sx={{ fontSize: 17 }} /></IconButton></Tooltip>}
           </Stack> }
         ]}
       />
     </MainCard>
 
-    <Dialog open={Boolean(viewTarget)} onClose={() => setViewTarget(null)} fullWidth maxWidth="sm"><DialogTitle sx={{ fontSize: '.95rem', fontWeight: 800 }}>Booking Details</DialogTitle><DialogContent dividers>{viewTarget && <Stack spacing={.7}>{[
-      ['Meeting', viewTarget.title], ['Room', viewTarget.room], ['Date', formatDate(viewTarget.date)], ['Time', viewTarget.time], ['Participants', viewTarget.participants], ['Status', viewTarget.status], ['Requested At', formatDateTime(viewTarget.createdAt)], ['Approved By', viewTarget.approvedBy || '-'], ['Reject Reason', viewTarget.rejectReason || '-']
-    ].map(([label, value]) => <Stack key={label} direction="row" justifyContent="space-between" spacing={2}><Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>{label}</Typography><Typography sx={{ fontSize: '.72rem', fontWeight: 700, color: '#314A65', textAlign: 'right' }}>{value}</Typography></Stack>)}</Stack>}<BookingHistory bookingId={viewTarget?.id} /></DialogContent><DialogActions><Button onClick={() => setViewTarget(null)}>Close</Button></DialogActions></Dialog>
+    <Dialog open={Boolean(viewTarget)} onClose={() => setViewTarget(null)} fullWidth maxWidth="sm"><DialogTitle sx={{ fontSize: '.95rem', fontWeight: 800 }}>{t("Booking Details")}</DialogTitle><DialogContent dividers>{viewTarget && <Stack spacing={.7}>{t([
+      ['Meeting', viewTarget.title], ['Room', viewTarget.room], ['Date', formatDate(viewTarget.date)], ['Time', viewTarget.time], ['Participants', viewTarget.participants], ['Status', t(viewTarget.status)], ['Requested At', formatDateTime(viewTarget.createdAt)], ['Approved By', viewTarget.approvedBy || '-'], ['Reject Reason', systemNote(viewTarget.rejectReason || '-')]
+    ].map(([label, value]) => <Stack key={label} direction="row" justifyContent="space-between" spacing={2}><Typography sx={{ fontSize: '.72rem', color: '#71849A' }}>{t(label)}</Typography><Typography sx={{ fontSize: '.72rem', fontWeight: 700, color: '#314A65', textAlign: 'right' }}>{value}</Typography></Stack>))}</Stack>}<BookingHistory bookingId={viewTarget?.id} /></DialogContent><DialogActions><Button onClick={() => setViewTarget(null)}>{t("Close")}</Button></DialogActions></Dialog>
 
     <BookingDialog open={Boolean(editTarget)} onClose={() => setEditTarget(null)} booking={editTarget} rooms={rooms} onSave={async (form) => { if (await updateBooking(editTarget.id, form)) setEditTarget(null); }} />
-    <ConfirmDialog open={Boolean(cancelTarget)} title="Cancel Booking" message={cancelTarget ? `Cancel “${cancelTarget.title}” on ${formatDate(cancelTarget.date)}?` : ''} confirmText="Cancel Booking" confirmColor="warning" onClose={() => setCancelTarget(null)} onConfirm={async () => { if (await cancelBooking(cancelTarget.id)) setCancelTarget(null); }} />
-    <ConfirmDialog open={Boolean(deleteTarget)} title="Delete Booking" message={deleteTarget ? `Permanently delete “${deleteTarget.title}” (${deleteTarget.status}) on ${formatDate(deleteTarget.date)}? The booking and its history will be removed. This cannot be undone. No email will be sent.` : ''} confirmText="Delete" onClose={() => setDeleteTarget(null)} onConfirm={async () => { if (await deleteBooking(deleteTarget.id)) setDeleteTarget(null); }} />
+    <ConfirmDialog open={Boolean(cancelTarget)} title={t("Cancel Booking")} message={t(cancelTarget ? `Cancel “${cancelTarget.title}” on ${formatDate(cancelTarget.date)}?` : '')} confirmText={t("Cancel Booking")} confirmColor="warning" onClose={() => setCancelTarget(null)} onConfirm={async () => { if (await cancelBooking(cancelTarget.id)) setCancelTarget(null); }} />
+    <ConfirmDialog open={Boolean(deleteTarget)} title={t("Delete Booking")} message={t(deleteTarget ? `Permanently delete “${deleteTarget.title}” (${t(deleteTarget.status)}) on ${formatDate(deleteTarget.date)}? The booking and its history will be removed. This cannot be undone. No email will be sent.` : '')} confirmText={t("Delete")} onClose={() => setDeleteTarget(null)} onConfirm={async () => { if (await deleteBooking(deleteTarget.id)) setDeleteTarget(null); }} />
   </Box>;
 }

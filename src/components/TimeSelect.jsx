@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n/language';
 import { MenuItem, TextField } from '@mui/material';
 import { BOOKING_LIMITS } from '../constants/booking.js';
 import { DATE_TIME } from '../constants/dateTime.js';
@@ -12,10 +13,11 @@ const availableTimes = Object.freeze(Array.from({ length: (minutesOf(BOOKING_LIM
 }));
 
 export default function TimeSelect({ label, value, onChange, min = BOOKING_LIMITS.start, max = BOOKING_LIMITS.end, preserveCurrentValue = true, ...props }) {
+  useLanguage();
   const options = availableTimes.filter((time) => time >= min && time <= max);
   // Preserve an existing, off-grid time rather than silently changing the record.
   const selected = (preserveCurrentValue && value && !options.includes(value)) ? [...options, value].sort() : options;
-  return <TextField select label={label} value={value || ''} onChange={onChange} {...props}>
+  return <TextField select label={t(label)} value={value || ''} onChange={onChange} {...props}>
     {selected.map((time) => <MenuItem key={time} value={time}>{formatTime(time)}</MenuItem>)}
   </TextField>;
 }
