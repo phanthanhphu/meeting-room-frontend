@@ -82,7 +82,7 @@ export function roomDescription(value, roomName) {
 }
 
 const SYSTEM_NOTES = new Set([
-  'Booking request created', 'Pending booking updated', 'Booking approved', 'Booking cancelled',
+  'Booking automatically approved', 'Booking request created', 'Pending booking updated', 'Booking approved', 'Booking cancelled',
   'Another booking for this room and overlapping time was approved.',
   'Automatically cancelled because the meeting date passed without approval.'
 ]);

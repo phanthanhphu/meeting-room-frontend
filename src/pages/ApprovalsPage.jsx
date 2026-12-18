@@ -3,7 +3,8 @@ import { BOOKING_FILTER_OPTIONS, BOOKING_STATUS } from '../constants/statuses.js
 import { canCancelBooking } from '../utils/bookingRules.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import api from "../api/client";
+import { FormControlLabel, Switch, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import CheckOutlined from '@mui/icons-material/CheckOutlined';
 import CloseOutlined from '@mui/icons-material/CloseOutlined';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
@@ -48,6 +49,66 @@ function BookingActionIcon({ label, color = 'primary', onClick, disabled = false
   );
 }
 
+const modePath = '/admin/bookings/auto-approval';
+
+function AutoApprovalSwitch() {
+  useLanguage();
+  const [enabled, setEnabled] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (saving || error) return;
+    let active = true;
+    let reading = false;
+    const refresh = async () => {
+      if (reading || document.hidden) return;
+      reading = true;
+      try {
+        const { data } = await api.get(modePath);
+        if (typeof data?.enabled !== 'boolean') throw new Error();
+        if (active) { setEnabled(data.enabled); setError(''); }
+      } catch {
+        if (active) { setEnabled(null); setError('Unable to load auto-approval.'); }
+      } finally { reading = false; }
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [saving, error]);
+
+  const changeMode = async (event) => {
+    const next = event.target.checked;
+    setSaving(true);
+    setError('');
+    try {
+      const { data } = await api.put(modePath, { enabled: next });
+      if (data?.enabled !== next) throw new Error();
+      setEnabled(next);
+    } catch {
+      setEnabled(null);
+      setError('Unable to confirm the change. Reload the setting.');
+    } finally { setSaving(false); }
+  };
+
+  return <Stack alignItems="flex-end">
+    <FormControlLabel sx={{ mr: 0 }} labelPlacement="start"
+      label={t('Auto-approve new bookings')}
+      control={<Switch checked={enabled === true} disabled={saving || enabled === null} onChange={changeMode} />} />
+    {error ? <Box role="alert">
+      <Typography variant="caption" color="error">{t(error)}</Typography>
+      <Button size="small" onClick={() => setError('')}>{t('Reload setting')}</Button>
+    </Box> : <Typography variant="caption" color="text.secondary" role="status">
+      {t(saving ? 'Saving...' : enabled === null ? 'Loading...' : enabled ? 'On for all rooms' : 'Off · Manual approval')}
+    </Typography>}
+  </Stack>;
+}
+
 export default function ApprovalsPage() {
   useLanguage();
   const { canManageBookings, isAdmin } = useAuth();
@@ -85,7 +146,7 @@ export default function ApprovalsPage() {
   };
 
   return <Box sx={{ p: .55 }}>
-    <PageHeader title={t("Booking Approvals")} subtitle={t(canManageBookings ? "Review and process room booking requests" : "View all booking requests (read-only)")} />
+    <PageHeader actions={canManageBookings && <AutoApprovalSwitch />} title={t("Booking Approvals")} subtitle={t(canManageBookings ? "Review and process room booking requests" : "View all booking requests (read-only)")} />
     <MainCard content={false}>
       <DataTable
         loading={loading}

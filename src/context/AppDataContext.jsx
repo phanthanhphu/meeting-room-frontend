@@ -267,7 +267,7 @@ export function AppDataProvider({ children }) {
     try {
       const created = mapBooking(await globalApi.bookings.create(bookingPayload(form, rooms)));
       setBookings((current) => mergeBookings(created, current));
-      notify('Booking request submitted to Admin for approval.');
+      notify(created.status === BOOKING_STATUS.APPROVED ? 'Booking automatically approved' : 'Booking request submitted to Admin for approval.');
       return created;
     } catch (error) { return fail(error, 'Unable to create booking.'); }
   }, [canCreateBooking, rooms, notify, fail]);

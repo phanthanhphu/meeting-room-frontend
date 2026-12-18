@@ -169,7 +169,7 @@ export default function BookingDialog({
   return <><Dialog open={open} onClose={requestClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 1.5, overflow: 'hidden' } }}>
     <Box sx={{ backgroundImage: `linear-gradient(90deg,rgba(255,255,255,.94),rgba(255,255,255,.72)),url(${bookingBackground})`, backgroundSize: 'cover', backgroundPosition: 'center', borderBottom: '1px solid #E3EAF1' }}>
       <DialogTitle sx={{ pb: .4, fontSize: '1.1rem', fontWeight: 850, color: '#173B63' }}>{t(booking ? 'Edit Meeting Booking' : 'New Meeting Room Booking')}</DialogTitle>
-      <Typography sx={{ px: 3, pb: 1.4, fontSize: '.68rem', color: '#61758B' }}>{t(booking ? 'Only pending booking requests can be edited.' : 'Create a request and send it to Admin for approval.')}</Typography>
+      <Typography sx={{ px: 3, pb: 1.4, fontSize: '.68rem', color: '#61758B' }}>{t(booking ? 'Only pending booking requests can be edited.' : 'Submit your request to see its approval status.')}</Typography>
     </Box>
     <DialogContent dividers>
       <Stack spacing={1.5} sx={{ pt: .4 }}>
@@ -206,7 +206,7 @@ export default function BookingDialog({
           <Stack spacing={.5}>
             <Typography sx={{ fontSize: '.8rem', fontWeight: 800 }}>{t("Another request is waiting for approval")}</Typography>
             <Typography sx={{ fontSize: '.76rem' }}><strong>{t("Requested time:")}</strong> {pendingTimeRanges}</Typography>
-            <Typography sx={{ fontSize: '.76rem' }}>{t("You can still request this time. The Admin or room manager can approve only one overlapping request.")}</Typography>
+            <Typography sx={{ fontSize: '.76rem' }}>{t("You can still request this time. Only one overlapping request can be approved.")}</Typography>
           </Stack>
         </Alert>}
         {availability.loading && availability.date === form.date && <Typography variant="caption" color="text.secondary">{t("Checking room availability...")}</Typography>}
@@ -249,11 +249,11 @@ export default function BookingDialog({
       </Box>
       <Box>
         <Typography sx={{ fontSize: '.8rem', fontWeight: 800, color: '#243C57' }}>{t("1. You can still send your request")}</Typography>
-        <Typography sx={{ mt: .25, fontSize: '.78rem', lineHeight: 1.55, color: '#536B82' }}>{t("Your selected time is ")}{selectedTimeRange}{t(". Your request will also wait for approval.")}</Typography>
+        <Typography sx={{ mt: .25, fontSize: '.78rem', lineHeight: 1.55, color: '#536B82' }}>{t("Your selected time is ")}{selectedTimeRange}.</Typography>
       </Box>
       <Box>
         <Typography sx={{ fontSize: '.8rem', fontWeight: 800, color: '#243C57' }}>{t("2. Only one request can be approved")}</Typography>
-        <Typography sx={{ mt: .25, fontSize: '.78rem', lineHeight: 1.55, color: '#536B82' }}>{t("The Admin or room manager will choose one. If another overlapping request is approved, yours will be rejected.")}</Typography>
+        <Typography sx={{ mt: .25, fontSize: '.78rem', lineHeight: 1.55, color: '#536B82' }}>{t("When one request is approved, all other overlapping requests for this room are rejected.")}</Typography>
       </Box>
       <Typography sx={{ pt: .2, fontSize: '.82rem', fontWeight: 750, color: '#243C57' }}>{t("Do you want to submit your request?")}</Typography>
     </Stack>}
