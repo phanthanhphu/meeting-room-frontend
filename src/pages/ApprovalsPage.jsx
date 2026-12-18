@@ -1,10 +1,11 @@
 import { t, useLanguage, systemNote } from '../i18n/language';
 import { BOOKING_FILTER_OPTIONS, BOOKING_STATUS } from '../constants/statuses.js';
 import { canCancelBooking } from '../utils/bookingRules.js';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from "../api/client";
-import { FormControlLabel, Switch, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import TuneOutlined from '@mui/icons-material/TuneOutlined';
+import { FormControlLabel, Checkbox, Alert, LinearProgress, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import CheckOutlined from '@mui/icons-material/CheckOutlined';
 import CloseOutlined from '@mui/icons-material/CloseOutlined';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
@@ -49,64 +50,124 @@ function BookingActionIcon({ label, color = 'primary', onClick, disabled = false
   );
 }
 
-const modePath = '/admin/bookings/auto-approval';
+const modePath = '/admin/bookings/auto-approval/rooms';
 
-function AutoApprovalSwitch() {
-  useLanguage();
-  const [enabled, setEnabled] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+function RoomApprovalDialog() {
+  const vi = useLanguage() === 'vi';
+  const { showNotification } = useAppData();
+  const [phase, setPhase] = useState('closed');
+  const [rooms, setRooms] = useState([]);
+  const [selected, setSelected] = useState(new Set());
+  const [query, setQuery] = useState('');
+  const busy = phase === 'saving';
+  const ready = phase === 'ready' || phase === 'saveError';
+  const requestId = useRef(0);
 
-  useEffect(() => {
-    if (saving || error) return;
-    let active = true;
-    let reading = false;
-    const refresh = async () => {
-      if (reading || document.hidden) return;
-      reading = true;
-      try {
-        const { data } = await api.get(modePath);
-        if (typeof data?.enabled !== 'boolean') throw new Error();
-        if (active) { setEnabled(data.enabled); setError(''); }
-      } catch {
-        if (active) { setEnabled(null); setError('Unable to load auto-approval.'); }
-      } finally { reading = false; }
-    };
-    refresh();
-    const timer = window.setInterval(refresh, 30000);
-    window.addEventListener('focus', refresh);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-      window.removeEventListener('focus', refresh);
-    };
-  }, [saving, error]);
-
-  const changeMode = async (event) => {
-    const next = event.target.checked;
-    setSaving(true);
-    setError('');
+  async function load() {
+    const id = ++requestId.current;
+    setPhase('loading');
+    setRooms([]);
+    setQuery('');
+    setSelected(new Set());
     try {
-      const { data } = await api.put(modePath, { enabled: next });
-      if (data?.enabled !== next) throw new Error();
-      setEnabled(next);
+      const { data } = await api.get(modePath);
+      if (id !== requestId.current) return;
+      if (!Array.isArray(data) || data.some(r => !r.id || typeof r.enabled !== 'boolean')) throw new Error();
+      setRooms(data);
+      setSelected(new Set(data.filter(r => r.enabled).map(r => r.id)));
+      setPhase('ready');
     } catch {
-      setEnabled(null);
-      setError('Unable to confirm the change. Reload the setting.');
-    } finally { setSaving(false); }
-  };
+      if (id === requestId.current) setPhase('loadError');
+    }
+  }
 
-  return <Stack alignItems="flex-end">
-    <FormControlLabel sx={{ mr: 0 }} labelPlacement="start"
-      label={t('Auto-approve new bookings')}
-      control={<Switch checked={enabled === true} disabled={saving || enabled === null} onChange={changeMode} />} />
-    {error ? <Box role="alert">
-      <Typography variant="caption" color="error">{t(error)}</Typography>
-      <Button size="small" onClick={() => setError('')}>{t('Reload setting')}</Button>
-    </Box> : <Typography variant="caption" color="text.secondary" role="status">
-      {t(saving ? 'Saving...' : enabled === null ? 'Loading...' : enabled ? 'On for all rooms' : 'Off · Manual approval')}
-    </Typography>}
-  </Stack>;
+  function close() {
+    if (busy) return;
+    ++requestId.current;
+    setPhase('closed');
+  }
+
+  async function save() {
+    if (!ready || !rooms.length) return;
+    setPhase('saving');
+    try {
+      const { data } = await api.put(modePath, { roomIds: [...selected] });
+      if (!Array.isArray(data?.roomIds) || data.roomIds.length !== selected.size ||
+          data.roomIds.some(id => !selected.has(id))) throw new Error();
+      setPhase('closed');
+      showNotification(vi ? 'Đã lưu cấu hình tự duyệt theo phòng.' : 'Room approval settings saved.');
+    } catch {
+      setPhase('saveError');
+    }
+  }
+
+  const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const search = normalize(query.trim());
+  const visible = rooms.filter(r => normalize([r.name, r.code, r.location].join(' ')).includes(search));
+  const count = visible.filter(r => selected.has(r.id)).length;
+  function toggle(ids, checked) {
+    setSelected(previous => {
+      const next = new Set(previous);
+      ids.forEach(id => checked ? next.add(id) : next.delete(id));
+      return next;
+    });
+  }
+
+  return <>
+    <Button variant="outlined" startIcon={<TuneOutlined />} onClick={load}>
+      {vi ? 'Tự duyệt theo phòng' : 'Auto-approval by room'}
+    </Button>
+    <Dialog open={phase !== 'closed'} onClose={close} fullWidth maxWidth="sm" aria-labelledby="room-approval-title">
+      <DialogTitle id="room-approval-title" sx={{ pb: 1 }}>
+        {vi ? 'Tự động duyệt đặt phòng' : 'Automatic booking approval'}
+      </DialogTitle>
+      <DialogContent sx={{ pt: 0 }}>
+        {phase === 'loading' && <LinearProgress aria-label={vi ? 'Đang tải' : 'Loading'} />}
+        {phase === 'loadError' && <Alert severity="error" action={<Button onClick={load}>{vi ? 'Thử lại' : 'Retry'}</Button>}>
+          {vi ? 'Không tải được danh sách phòng.' : 'Unable to load rooms.'}
+        </Alert>}
+        {(ready || busy) && <>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            {vi ? 'Chọn phòng để tự duyệt yêu cầu mới. Phòng bỏ chọn sẽ chờ Admin hoặc Quản lý duyệt.' :
+              'Select rooms to approve new bookings automatically. Other rooms require manual approval.'}
+          </Typography>
+          <TextField size="small" fullWidth value={query} disabled={busy} onChange={e => setQuery(e.target.value)}
+            label={vi ? 'Tìm theo tên, mã phòng hoặc vị trí' : 'Search by room, code or location'} />
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: .5 }}>
+            <FormControlLabel sx={{ ml: 0 }} control={<Checkbox size="small" disabled={busy || !visible.length}
+              checked={count > 0 && count === visible.length} indeterminate={count > 0 && count < visible.length}
+              onChange={e => toggle(visible.map(r => r.id), e.target.checked)} />}
+              label={search ? (vi ? 'Chọn kết quả tìm kiếm' : 'Select results') : (vi ? 'Chọn tất cả' : 'Select all')} />
+            <Typography variant="caption" color="text.secondary" aria-live="polite">
+              {vi ? 'Đã chọn' : 'Selected'} {selected.size}/{rooms.length}
+            </Typography>
+          </Stack>
+          <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5, maxHeight: '40vh', overflowY: 'auto' }}>
+            {visible.map(r => <FormControlLabel key={r.id} disabled={busy} disableTypography
+              sx={{ m: 0, px: 1, py: .75, display: 'flex', '&:not(:last-child)': { borderBottom: 1, borderColor: 'divider' },
+                '&:hover': { bgcolor: 'action.hover' } }}
+              control={<Checkbox size="small" checked={selected.has(r.id)} onChange={e => toggle([r.id], e.target.checked)} />}
+              label={<Box component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                <Typography component="span" display="block" variant="body2" fontWeight={600}>{r.name}</Typography>
+                <Typography component="span" variant="caption" color="text.secondary">{[r.code, r.location].filter(Boolean).join(' · ')}</Typography>
+              </Box>} />)}
+            {!visible.length && <Typography sx={{ p: 2 }} variant="body2">
+              {vi ? 'Không có phòng phù hợp.' : 'No matching rooms.'}
+            </Typography>}
+          </Box>
+          {phase === 'saveError' && <Alert severity="error" sx={{ mt: 1 }}>
+            {vi ? 'Chưa xác nhận được thay đổi. Hãy mở lại để kiểm tra.' : 'Could not confirm changes. Reopen to check.'}
+          </Alert>}
+        </>}
+      </DialogContent>
+      <DialogActions sx={{ px: 3, pb: 2 }}>
+        <Button disabled={busy} onClick={close}>{vi ? 'Hủy' : 'Cancel'}</Button>
+        <Button variant="contained" disabled={!ready || !rooms.length} onClick={save}>
+          {busy ? (vi ? 'Đang lưu…' : 'Saving…') : (vi ? 'Lưu' : 'Save')}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  </>;
 }
 
 export default function ApprovalsPage() {
@@ -146,7 +207,7 @@ export default function ApprovalsPage() {
   };
 
   return <Box sx={{ p: .55 }}>
-    <PageHeader actions={canManageBookings && <AutoApprovalSwitch />} title={t("Booking Approvals")} subtitle={t(canManageBookings ? "Review and process room booking requests" : "View all booking requests (read-only)")} />
+    <PageHeader actions={canManageBookings && <RoomApprovalDialog />} title={t("Booking Approvals")} subtitle={t(canManageBookings ? "Review and process room booking requests" : "View all booking requests (read-only)")} />
     <MainCard content={false}>
       <DataTable
         loading={loading}
