@@ -103,7 +103,7 @@ function RoomApprovalDialog() {
 
   const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   const search = normalize(query.trim());
-  const visible = rooms.filter(r => normalize([r.name, r.code, r.location].join(' ')).includes(search));
+  const visible = rooms.filter(r => normalize([r.name, r.location].join(' ')).includes(search));
   const count = visible.filter(r => selected.has(r.id)).length;
   function toggle(ids, checked) {
     setSelected(previous => {
@@ -132,7 +132,7 @@ function RoomApprovalDialog() {
               'Select rooms to approve new bookings automatically. Other rooms require manual approval.'}
           </Typography>
           <TextField size="small" fullWidth value={query} disabled={busy} onChange={e => setQuery(e.target.value)}
-            label={vi ? 'Tìm theo tên, mã phòng hoặc vị trí' : 'Search by room, code or location'} />
+            label={vi ? 'Tìm theo tên phòng hoặc vị trí' : 'Search by room name or location'} />
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: .5 }}>
             <FormControlLabel sx={{ ml: 0 }} control={<Checkbox size="small" disabled={busy || !visible.length}
               checked={count > 0 && count === visible.length} indeterminate={count > 0 && count < visible.length}
@@ -149,7 +149,7 @@ function RoomApprovalDialog() {
               control={<Checkbox size="small" checked={selected.has(r.id)} onChange={e => toggle([r.id], e.target.checked)} />}
               label={<Box component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                 <Typography component="span" display="block" variant="body2" fontWeight={600}>{r.name}</Typography>
-                <Typography component="span" variant="caption" color="text.secondary">{[r.code, r.location].filter(Boolean).join(' · ')}</Typography>
+                {r.location && <Typography component="span" variant="caption" color="text.secondary">{r.location}</Typography>}
               </Box>} />)}
             {!visible.length && <Typography sx={{ p: 2 }} variant="body2">
               {vi ? 'Không có phòng phù hợp.' : 'No matching rooms.'}
